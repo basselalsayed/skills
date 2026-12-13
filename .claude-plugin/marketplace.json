@@ -32,7 +32,8 @@
         "./skills/backend-architect",
         "./skills/example-skill",
         "./skills/frontend-developer",
-        "./skills/rebase"
+        "./skills/rebase",
+        "./skills/wayfinder-visual"
       ],
       "agents": [
         "./agents/backend-developer.md",
