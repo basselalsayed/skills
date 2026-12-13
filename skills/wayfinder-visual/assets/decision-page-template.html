@@ -49,6 +49,7 @@ section.q{background:var(--card);border-radius:14px;padding:clamp(16px,2.4vw,28p
 .opt{position:relative;display:flex;flex-direction:column;gap:10px;border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--card);transition:border-color .15s}
 .opt:hover{border-color:var(--mute)}
 .opt.on{border-color:var(--acc);background:var(--accsoft)}
+.opt.locked{cursor:default}.opt.locked:not(.on){opacity:.6}.opt.locked:hover:not(.on){border-color:var(--line)}
 .opt input{position:absolute;opacity:0;width:1px;height:1px}
 .oh{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .oh b{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px}
@@ -149,6 +150,9 @@ const Q=[
 <div class="r hl"><span class="t">x = 15/3</span><span class="tg wn">Hmm</span></div>
 <div class="r"><span class="t">x = 3</span><span class="tg bad">✗</span></div>`}]}
 ];
+Q.push({id:'q2',tag:'Example',title:'A decided card',decided:'A',ctx:'Settled from the sources. Shown read-only so the page holds the whole picture.',opts:[
+ {k:'A',name:'What the source says',why:'Cite the source here.',mock:`<div class="fb">Source: docs/rubric.md, rule 4</div>`},
+ {k:'B',name:'The alternative',why:'Why it lost.',mock:`<div class="fb">Not used.</div>`}]});   // delete this example
 // Optional map card: many small parallel choices, one segmented control per row. Leave MAP empty to drop it.
 const MAP_TITLE='Type per section', MAP_CTX='Defaults are pre-filled. Change any you disagree with.';
 const KINDS=['Pick','Explain','None'];
@@ -161,7 +165,8 @@ if(DECIDED.length){dd.querySelector('summary').textContent=`Already decided (${D
 
 let S={};
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
-Q.forEach(q=>{if(q.decided)S[q.id]=q.decided});
+const QD=Object.fromEntries(Q.map(q=>[q.id,q]));
+const pick=q=>q.decided||S[q.id];   // decided cards are read-only and always export their decided option
 if(!S.map)S.map={};
 MAP.forEach(([n,,d])=>{if(!S.map[n])S.map[n]=d});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -172,11 +177,11 @@ const qs=document.getElementById('qs');
 qs.innerHTML=Q.map((q,i)=>`<section class="q" id="${q.id}" aria-labelledby="${q.id}-h">
 <div class="qh"><span class="step">${q.tag}</span><h2 id="${q.id}-h">${i+1}. ${q.title}</h2>${q.decided?'<span class="rec">Decided</span>':''}</div>
 <p class="ctx">${q.ctx}</p>
-<div class="opts" role="radiogroup" aria-labelledby="${q.id}-h">${q.opts.map(o=>`<label class="opt" data-q="${q.id}" data-k="${o.k}">
-<input type="radio" name="${q.id}" value="${o.k}" id="${q.id}-${o.k}">
-<div class="oh"><b>${o.k} · ${o.name}</b>${o.rec?'<span class="rec">Recommended</span>':''}<span class="tick" aria-hidden="true"></span></div>
-<div class="m" aria-hidden="true">${o.mock}</div>
-<p class="why">${o.why}</p></label>`).join('')}</div>
+<div class="opts" role="radiogroup" aria-labelledby="${q.id}-h">${q.opts.map(o=>{const id=`${q.id}-${o.k}`;return `<label class="opt${q.decided?' locked':''}" data-q="${q.id}" data-k="${o.k}">
+<input type="radio" name="${q.id}" value="${o.k}" id="${id}"${q.decided?' disabled':''} aria-labelledby="${id}-name" aria-describedby="${id}-mock ${id}-why">
+<div class="oh"><b id="${id}-name">${o.k} · ${o.name}</b>${o.rec?'<span class="rec">Recommended</span>':''}<span class="tick" aria-hidden="true"></span></div>
+<div class="m" id="${id}-mock">${o.mock}</div>
+<p class="why" id="${id}-why">${o.why}</p></label>`}).join('')}</div>
 <textarea id="${q.id}-n" data-n="${q.id}" placeholder="Note (optional)" aria-label="Note for decision ${i+1}"></textarea>
 </section>`).join('')+(MAP.length?`<section class="q" id="${MID}" aria-labelledby="${MID}-h">
 <div class="qh"><span class="step">All</span><h2 id="${MID}-h">${MN}. ${MAP_TITLE}</h2></div>
@@ -190,22 +195,22 @@ const ALL=[...Q.map((q,i)=>[q.id,`${i+1}. ${q.tag}`]),...(MAP.length?[[MID,`${MN
 jump.innerHTML=ALL.map(([id,l])=>`<a href="#${id}" data-j="${id}">${esc(l)}</a>`).join('');
 
 function paint(){
-  document.querySelectorAll('.opt').forEach(el=>{const on=S[el.dataset.q]===el.dataset.k;el.classList.toggle('on',on);el.querySelector('input').checked=on});
+  document.querySelectorAll('.opt').forEach(el=>{const on=pick(QD[el.dataset.q])===el.dataset.k;el.classList.toggle('on',on);el.querySelector('input').checked=on});
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(S.map[b.dataset.s]===b.dataset.v)));
   document.querySelectorAll('textarea[data-n]').forEach(t=>{if(document.activeElement!==t)t.value=S[t.dataset.n+'n']||''});
-  const done=Q.filter(q=>S[q.id]).length+(MAP.length&&S.mapTouched?1:0);
+  const done=Q.filter(q=>pick(q)).length+(MAP.length&&S.mapTouched?1:0);
   document.getElementById('count').textContent=`${done} of ${ALL.length} answered`;
   document.getElementById('fill').style.width=(done/ALL.length*100)+'%';
-  jump.querySelectorAll('a').forEach(a=>a.classList.toggle('done',a.dataset.j===MID?!!S.mapTouched:!!S[a.dataset.j]));
+  jump.querySelectorAll('a').forEach(a=>a.classList.toggle('done',a.dataset.j===MID?!!S.mapTouched:!!pick(QD[a.dataset.j])));
 }
 
-qs.addEventListener('change',e=>{const t=e.target;if(t.type==='radio'){S[t.name]=t.value;save();paint()}});
+qs.addEventListener('change',e=>{const t=e.target;if(t.type==='radio'&&!QD[t.name].decided){S[t.name]=t.value;save();paint()}});
 qs.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(b){S.map[b.dataset.s]=b.dataset.v;S.mapTouched=1;save();paint()}});
 qs.addEventListener('input',e=>{const t=e.target;if(t.dataset.n){S[t.dataset.n+'n']=t.value;save()}});
 
 function text(){
   const L=[TITLE];
-  Q.forEach((q,i)=>{const o=q.opts.find(o=>o.k===S[q.id]);L.push(`${i+1}. ${q.tag} ${q.title}: ${o?o.k+' · '+o.name+(o.rec?' (rec)':''):'—'}${q.decided?' (decided)':''}`);if(S[q.id+'n'])L.push('   note: '+S[q.id+'n'])});
+  Q.forEach((q,i)=>{const o=q.opts.find(o=>o.k===pick(q));L.push(`${i+1}. ${q.tag} ${q.title}: ${o?o.k+' · '+o.name+(o.rec?' (rec)':''):'—'}${q.decided?' (decided)':''}`);if(S[q.id+'n'])L.push('   note: '+S[q.id+'n'])});
   if(MAP.length){L.push(`${MN}. ${MAP_TITLE}${S.mapTouched?'':' (defaults kept)'}: `+MAP.map(([n])=>`${n} ${S.map[n]}`).join(', '));if(S[MID+'n'])L.push('   note: '+S[MID+'n'])}
   return L.join('\n');
 }

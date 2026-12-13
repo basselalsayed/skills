@@ -8,7 +8,20 @@ A loose idea has arrived — too big for one agent session, and wrapped in fog: 
 
 The destination varies per effort, and naming it is the first act of charting — it shapes every ticket. It might be a spec to hand off and iterate on, a decision to lock before planning starts, or a change made in place like a data-structure migration. The map is domain-agnostic — engineering work, course content, whatever fits the shape.
 
-This is a fork of Matt Pocock's `wayfinder` skill ([mattpocock/skills](https://github.com/mattpocock/skills), MIT). One change: the human answers decisions on a **[decision page](#decision-pages)**, not one question at a time in chat.
+This is a fork of Matt Pocock's `wayfinder` skill ([mattpocock/skills](https://github.com/mattpocock/skills), MIT; notice in [LICENSE-UPSTREAM](LICENSE-UPSTREAM)). One change: the human answers decisions on a **[decision page](#decision-pages)**, not one question at a time in chat.
+
+## Skills this one leans on
+
+This file calls on `/grilling`, `/domain-modeling`, `/research` and `/prototype`. Copies come bundled in `references/`, so the skill works on its own. If the skill is installed, use it; otherwise follow the bundled copy:
+
+| Called as | Bundled copy |
+| --- | --- |
+| `/grilling` | [references/grilling.md](references/grilling.md) |
+| `/domain-modeling` | [references/domain-modeling.md](references/domain-modeling.md) |
+| `/research` | [references/research.md](references/research.md) |
+| `/prototype` | [references/prototype.md](references/prototype.md) |
+
+Whichever you use, each grilling round goes on a [decision page](#decision-pages), not in chat.
 
 ## Plan, don't do
 
@@ -24,7 +37,7 @@ The map is a single issue on this repo's issue tracker, labelled `wayfinder:map`
 
 The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place — its ticket — so the map never restates it, only gists it and links.
 
-**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** The issue tracker should have been provided to you — run `/setup-matt-pocock-skills` if not. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker.
+**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** Use the repo's own tracker doc if it has one (often `docs/agents/issue-tracker.md`), and follow its "Wayfinding operations" section. If it has none, use a bundled one: [references/tracker-github.md](references/tracker-github.md) when the repo is on GitHub and the user wants issues, otherwise [references/tracker-local.md](references/tracker-local.md) (markdown files in the repo). Ask once if you can't tell which.
 
 ### The map body
 
@@ -123,9 +136,9 @@ Don't take a style from a design-system generator for this page. They suggest ch
 
 ### Publishing
 
-1. Copy the template into the map's assets folder (e.g. `assets/<ticket-slug>-decisions.html`) and fill it in. Check the script parses (`node --check` on the extracted `<script>`).
+1. Copy the template into the effort's assets folder, next to the map (`<effort>/assets/<ticket-slug>-decisions.html`; with the local tracker, `.scratch/<effort>/assets/`), and fill it in. **While charting, the map doesn't exist yet:** pick the effort slug first, save the pages as `<effort>/assets/charting-<n>-decisions.html`, and link them from the map's Notes once you create it. Check the script parses (`node --check` on the extracted `<script>`).
 2. Publish it as an artifact (claude.ai artifacts server: call `guide` first). Without an artifact server, send the HTML file to the human to open.
-3. Link the page from the ticket as an asset and give the human the URL.
+3. Link the page from the ticket as an asset (from the map's Notes, while charting) and give the human the URL.
 4. **Never republish a page the human may have open without asking first.** A republish reloads the page and can wipe their picks. Edit the local source, then ask: "Republish now? It reloads the page."
 
 ### Reading the answers

@@ -75,7 +75,7 @@ The `skills/<name>/SKILL.md` layout is shared by Claude Code, Codex, and
 | `example-skill` | Template + authoring reference for creating new skills in this repo. |
 | `frontend-developer` | Enforces FSD, NativeWind, generated API, i18n, typed state, utility, and persistence patterns for React Native frontends. |
 | `rebase` | Safely analyzes branch histories, chooses rebase or merge, protects the starting state, handles conflicts, and verifies the integration. |
-| `wayfinder-visual` | Fork of Matt Pocock's `wayfinder`: plans a large effort as a map of decision tickets, and puts each back-and-forth on one published page of mocked-up options. |
+| `wayfinder-visual` | Fork of Matt Pocock's `wayfinder`: plans a large effort as a map of decision tickets, and puts each back-and-forth on one published page of mocked-up options. Bundles the grilling, domain-modeling, research and prototype skills and the tracker docs it needs. |
 
 `backend-architect` is also this repo's example of **progressive disclosure**: a
 lean `SKILL.md` index plus `references/*.md` files that Claude loads only when a
