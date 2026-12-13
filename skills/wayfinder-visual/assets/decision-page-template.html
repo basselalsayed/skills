@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TICKET NAME decisions</title>
+<!-- Decision-page template for wayfinder-visual. Copy it, then fill in TITLE, KEY, DECIDED, Q and MAP in the script.
+     Style: "ice and ink". Flat, one hot-pink accent, Space Grotesk headings, Inter body, light and dark via light-dark(). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c3242);--ink:light-dark(#06222e,#e6f4f8);--mute:light-dark(#3d5a66,#a3c3cf);
+--line:light-dark(#b9d9e4,#1d4a5c);--acc:#ff2e7e;--accsoft:light-dark(#ffe3ee,#4a1229);
+--ms:light-dark(#f6fafb,#082a37);--ok:light-dark(#0a7a4b,#5fd6a0);--bad:light-dark(#c4122f,#ff8a9b);--warn:light-dark(#9a5b00,#ffc266);
+--okbg:light-dark(#e2f5ec,#0d3a2a);--badbg:light-dark(#fde6ea,#3d1620);--warnbg:light-dark(#fff1d9,#3a2a0d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,44px)}
+h2{font-size:clamp(20px,2.4vw,26px)}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header p{max-width:68ch;color:var(--mute);margin:10px 0 0}
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.meter{flex:1 1 200px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+#count{font-weight:600;white-space:nowrap}
+button{font:inherit;cursor:pointer}
+.pri{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600}
+.pri:focus-visible,.opt:focus-within,textarea:focus-visible,.seg button:focus-visible,.jump a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.jump{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.jump a{flex:none;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
+.jump a.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.decided{margin-top:16px;background:var(--card);border-radius:10px;padding:12px 16px;max-width:900px}
+details.decided summary{cursor:pointer;font-weight:600}
+details.decided li{margin:4px 0}
+section.q{background:var(--card);border-radius:14px;padding:clamp(16px,2.4vw,28px);margin:0 auto 20px;max-width:1240px}
+.qh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.step{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--bg)}
+.ctx{color:var(--mute);margin:8px 0 16px;max-width:75ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.opt{position:relative;display:flex;flex-direction:column;gap:10px;border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--card);transition:border-color .15s}
+.opt:hover{border-color:var(--mute)}
+.opt.on{border-color:var(--acc);background:var(--accsoft)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.oh{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.oh b{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px}
+.rec{font-size:12px;font-weight:600;color:var(--acc);white-space:nowrap}
+.why{font-size:14px;color:var(--mute);margin:0}
+.tick{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.opt.on .tick{background:var(--acc);border-color:var(--acc)}
+.opt.on .tick::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+textarea{width:100%;margin-top:12px;min-height:44px;font:16px/1.4 Inter,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--ms);color:var(--ink);resize:vertical}
+/* mock UI */
+.m{background:var(--ms);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;line-height:1.4;display:grid;gap:6px;align-content:start;min-height:150px}
+.m .ins{font-weight:600;font-size:13px}
+.r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.r .t{flex:1 1 120px}
+.r.hl{border-color:var(--warn);border-width:2px}
+.tg{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.ok{color:var(--ok);background:var(--okbg)}.bad{color:var(--bad);background:var(--badbg)}.wn{color:var(--warn);background:var(--warnbg)}
+.ghost{color:var(--mute);border:1px dashed var(--line);background:none}
+.fb{padding:6px 8px;border-radius:6px;background:var(--bg);font-size:12.5px}
+.banner{padding:8px;border-radius:6px;background:var(--warnbg);color:var(--ink);border-left:3px solid var(--warn)}
+.sel{display:inline-block;padding:1px 8px;border:1px solid var(--mute);border-radius:5px;background:var(--card);white-space:nowrap;font-size:12px}
+.chain{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.chain span.c{padding:6px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:12.5px}
+.chain span.c.off{opacity:.55;font-weight:400;border-style:dashed}
+.tl{display:flex;justify-content:space-between;position:relative;margin:6px 4px}
+.tl::before{content:"";position:absolute;left:6px;right:6px;top:7px;height:2px;background:var(--line)}
+.tl div{position:relative;display:grid;justify-items:center;gap:2px;font-size:11.5px;text-align:center;flex:1}
+.tl i{width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--mute)}
+.tl i.f{background:var(--ink);border-color:var(--ink)}
+.tl i.cur{background:var(--acc);border-color:var(--acc)}
+.sl{display:grid;grid-template-columns:7.5em 1fr 3.2em;gap:6px;align-items:center;font-size:12px}
+.sl .tr{height:6px;border-radius:3px;background:var(--line);position:relative}
+.sl .tr b{position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--acc)}
+table.g{border-collapse:collapse;width:100%;font-size:12px}
+table.g th,table.g td{text-align:left;padding:4px 5px;border-bottom:1px solid var(--line)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:70px;padding:0 2px;border-bottom:1px solid var(--mute)}
+.bars i{flex:1;background:var(--mute);border-radius:2px 2px 0 0}
+.bars i.hi{background:var(--acc)}
+.ck{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;font-size:12px}
+.ck span::before{content:"";display:inline-block;width:10px;height:10px;border:1.5px solid var(--mute);border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ck span.y::before{background:var(--ink);border-color:var(--ink)}
+.dia{display:grid;gap:6px;justify-items:center;text-align:center;font-size:12px}
+.dia .box{padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.dia .two{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 12px;border:0;background:var(--card);color:var(--ink);font-size:14px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+table.map{border-collapse:collapse;width:100%}
+table.map td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.map td:first-child{white-space:nowrap;font-weight:600;width:3.5em}
+.mapsum{margin:12px 0 0;font-weight:600}
+.sample{font-size:12.5px;color:var(--mute);margin:14px 0 0}
+#copied{font-size:14px;color:var(--mute)}
+#fallback{display:none;width:100%;min-height:180px;margin-top:8px;font:13px/1.4 ui-monospace,Menlo,monospace}
+footer{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1 id="title"></h1>
+<p>Each card is one decision. Every option is drawn as a rough mock-up. Pick one per card and add a note if you want. When you're done, press <b>Copy answers</b> and paste the result into the chat.</p>
+<details class="decided" id="decided"><summary></summary><ul></ul></details>
+</div></header>
+
+<div class="bar"><div class="wrap">
+<span id="count">0 of 0 answered</span>
+<div class="meter" aria-hidden="true"><i id="fill"></i></div>
+<button class="pri" id="copy" type="button">Copy answers</button>
+<span id="copied" role="status" aria-live="polite"></span>
+</div><div class="wrap"><nav class="jump" id="jump" aria-label="Jump to a decision"></nav>
+<textarea id="fallback" readonly aria-label="Answers to copy"></textarea></div></div>
+
+<main class="band" id="qs"></main>
+
+<footer class="band"><div class="wrap">Mock-ups are rough sketches of behaviour, not visual design.</div></footer>
+
+<script>
+{
+// ---- Fill these in ----------------------------------------------------------
+const TITLE='TICKET NAME: the open decisions';
+const KEY='TICKET-SLUG-decisions-v1';            // localStorage key, one per ticket
+const DECIDED=[                                   // settled in chat or from the sources; shown, not asked
+  '<b>Example:</b> a decision already made, in one line.'
+];
+// One card per decision. tag: short label (a step, a section). decided: option key if the sources settled it.
+// Mock vocabulary: .ins heading, .r row (+.hl highlight) with .t text, .tg tag (.ok .bad .wn .ghost),
+// .fb feedback strip, .banner warning, .sel fake select, .chain/.c steps, .tl timeline (i.f done, i.cur current),
+// .sl slider row, table.g grid, .bars chart (i.hi accent bar), .ck checklist (span.y ticked), .dia/.box/.two diagram.
+const Q=[
+{id:'q1',tag:'Example',title:'Free text or a pick list?',ctx:'One or two lines of context: what the end user is doing at this point.',opts:[
+ {k:'A',name:'Free text',why:'One-line trade-off.',mock:`<div class="ins">Type your answer</div>
+<div class="r"><span class="t">x = 5</span><span class="tg ok">Correct</span></div>
+<div class="fb">Graded live.</div>`},
+ {k:'B',name:'Pick list',rec:true,why:'One-line trade-off, and why it is recommended.',mock:`<div class="ins">Pick an answer</div>
+<div class="r"><span class="t">x = 5</span><span class="tg ok">✓</span></div>
+<div class="r hl"><span class="t">x = 15/3</span><span class="tg wn">Hmm</span></div>
+<div class="r"><span class="t">x = 3</span><span class="tg bad">✗</span></div>`}]}
+];
+// Optional map card: many small parallel choices, one segmented control per row. Leave MAP empty to drop it.
+const MAP_TITLE='Type per section', MAP_CTX='Defaults are pre-filled. Change any you disagree with.';
+const KINDS=['Pick','Explain','None'];
+const MAP=[['1','First section','Pick'],['2','Second section','None']];  // [label, name, default]
+// -----------------------------------------------------------------------------
+
+document.title=TITLE;document.getElementById('title').textContent=TITLE;
+const dd=document.getElementById('decided');
+if(DECIDED.length){dd.querySelector('summary').textContent=`Already decided (${DECIDED.length})`;dd.querySelector('ul').innerHTML=DECIDED.map(d=>`<li>${d}</li>`).join('')}else dd.remove();
+
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+Q.forEach(q=>{if(q.decided)S[q.id]=q.decided});
+if(!S.map)S.map={};
+MAP.forEach(([n,,d])=>{if(!S.map[n])S.map[n]=d});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MID='qmap',MN=Q.length+1;
+
+const qs=document.getElementById('qs');
+qs.innerHTML=Q.map((q,i)=>`<section class="q" id="${q.id}" aria-labelledby="${q.id}-h">
+<div class="qh"><span class="step">${q.tag}</span><h2 id="${q.id}-h">${i+1}. ${q.title}</h2>${q.decided?'<span class="rec">Decided</span>':''}</div>
+<p class="ctx">${q.ctx}</p>
+<div class="opts" role="radiogroup" aria-labelledby="${q.id}-h">${q.opts.map(o=>`<label class="opt" data-q="${q.id}" data-k="${o.k}">
+<input type="radio" name="${q.id}" value="${o.k}" id="${q.id}-${o.k}">
+<div class="oh"><b>${o.k} · ${o.name}</b>${o.rec?'<span class="rec">Recommended</span>':''}<span class="tick" aria-hidden="true"></span></div>
+<div class="m" aria-hidden="true">${o.mock}</div>
+<p class="why">${o.why}</p></label>`).join('')}</div>
+<textarea id="${q.id}-n" data-n="${q.id}" placeholder="Note (optional)" aria-label="Note for decision ${i+1}"></textarea>
+</section>`).join('')+(MAP.length?`<section class="q" id="${MID}" aria-labelledby="${MID}-h">
+<div class="qh"><span class="step">All</span><h2 id="${MID}-h">${MN}. ${MAP_TITLE}</h2></div>
+<p class="ctx">${MAP_CTX}</p>
+<table class="map">${MAP.map(([n,t])=>`<tr><td>${n}</td><td>${t}</td><td><div class="seg" role="group" aria-label="${esc(MAP_TITLE)}: ${esc(n)}">${KINDS.map(k=>`<button type="button" data-s="${n}" data-v="${k}">${k}</button>`).join('')}</div></td></tr>`).join('')}</table>
+<textarea id="${MID}-n" data-n="${MID}" placeholder="Note (optional)" aria-label="Note for decision ${MN}"></textarea>
+</section>`:'');
+
+const jump=document.getElementById('jump');
+const ALL=[...Q.map((q,i)=>[q.id,`${i+1}. ${q.tag}`]),...(MAP.length?[[MID,`${MN}. ${MAP_TITLE}`]]:[])];
+jump.innerHTML=ALL.map(([id,l])=>`<a href="#${id}" data-j="${id}">${esc(l)}</a>`).join('');
+
+function paint(){
+  document.querySelectorAll('.opt').forEach(el=>{const on=S[el.dataset.q]===el.dataset.k;el.classList.toggle('on',on);el.querySelector('input').checked=on});
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(S.map[b.dataset.s]===b.dataset.v)));
+  document.querySelectorAll('textarea[data-n]').forEach(t=>{if(document.activeElement!==t)t.value=S[t.dataset.n+'n']||''});
+  const done=Q.filter(q=>S[q.id]).length+(MAP.length&&S.mapTouched?1:0);
+  document.getElementById('count').textContent=`${done} of ${ALL.length} answered`;
+  document.getElementById('fill').style.width=(done/ALL.length*100)+'%';
+  jump.querySelectorAll('a').forEach(a=>a.classList.toggle('done',a.dataset.j===MID?!!S.mapTouched:!!S[a.dataset.j]));
+}
+
+qs.addEventListener('change',e=>{const t=e.target;if(t.type==='radio'){S[t.name]=t.value;save();paint()}});
+qs.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(b){S.map[b.dataset.s]=b.dataset.v;S.mapTouched=1;save();paint()}});
+qs.addEventListener('input',e=>{const t=e.target;if(t.dataset.n){S[t.dataset.n+'n']=t.value;save()}});
+
+function text(){
+  const L=[TITLE];
+  Q.forEach((q,i)=>{const o=q.opts.find(o=>o.k===S[q.id]);L.push(`${i+1}. ${q.tag} ${q.title}: ${o?o.k+' · '+o.name+(o.rec?' (rec)':''):'—'}${q.decided?' (decided)':''}`);if(S[q.id+'n'])L.push('   note: '+S[q.id+'n'])});
+  if(MAP.length){L.push(`${MN}. ${MAP_TITLE}${S.mapTouched?'':' (defaults kept)'}: `+MAP.map(([n])=>`${n} ${S.map[n]}`).join(', '));if(S[MID+'n'])L.push('   note: '+S[MID+'n'])}
+  return L.join('\n');
+}
+const msg=document.getElementById('copied'),fb=document.getElementById('fallback');
+document.getElementById('copy').addEventListener('click',async()=>{
+  const t=text();
+  try{await navigator.clipboard.writeText(t);msg.textContent='Copied. Paste it into the chat.';fb.style.display='none'}
+  catch(e){fb.value=t;fb.style.display='block';fb.focus();fb.select();msg.textContent='Copy was blocked. Select the text below and copy it.'}
+});
+paint();
+}
+</script>
+</body>
+</html>

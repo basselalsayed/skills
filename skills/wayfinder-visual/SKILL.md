@@ -104,11 +104,24 @@ Every HITL exchange in this skill — naming the destination, mapping the fronti
 - A **Copy answers** button that writes a compact block (`1 B — note`, one line per card). Keep a fallback textarea in case the clipboard is blocked.
 - Keep picks in `localStorage`, under a key named after the ticket. A database isn't needed.
 
-Keep the style quiet and flat: follow the artifact server's `guide` (topics `pages` and `design`). Design-system generators suggest children's or "clay" styles for anything course-shaped; don't use them here.
+### Style: ice and ink
+
+**Start every page from [`assets/decision-page-template.html`](assets/decision-page-template.html).** Copy it, then fill in `TITLE`, `KEY`, `DECIDED`, `Q` and `MAP` at the top of its script. The template already holds the layout, the copy logic and the mock-up vocabulary. Don't restyle it per effort; one look across all decision pages is the point.
+
+The look, so you can keep new mock-ups in it:
+
+- **Colour:** ice background `#dff1f7`, white cards, ink text `#06222e`, muted text `#3d5a66`, lines `#b9d9e4`. One accent, hot pink `#ff2e7e`: the selected option, the Recommended label, the primary button, the progress bar. Status tags only: green ok, red bad, amber warn, always with a word or symbol too. Dark mode swaps through `light-dark()`.
+- **Type:** Space Grotesk 600 for headings and option names, Inter for body at 16px, monospace for code.
+- **Shape:** flat. No shadows, no gradients. Cards round 14px, options 12px, mock rows 6px. A selected option gets a pink border and a pale pink fill.
+- **Layout:** sticky bar with count, progress bar, Copy answers and jump chips. Options sit side by side in a grid and stack on narrow screens.
+- **Access:** 44px targets, a 3px pink focus outline, real radio inputs and `aria-pressed` on segmented buttons, reduced motion respected.
+- **Mock-ups:** draw them with the template's classes (rows, tags, feedback strips, timelines, sliders, bars, checklists). Mock-ups are rough sketches of behaviour, not the product's visual design.
+
+Don't take a style from a design-system generator for this page. They suggest children's or "clay" styles for anything course-shaped.
 
 ### Publishing
 
-1. Write the page source into the map's assets folder (e.g. `assets/<ticket-slug>-decisions.html`). Check the script parses (`node --check` on the extracted `<script>`).
+1. Copy the template into the map's assets folder (e.g. `assets/<ticket-slug>-decisions.html`) and fill it in. Check the script parses (`node --check` on the extracted `<script>`).
 2. Publish it as an artifact (claude.ai artifacts server: call `guide` first). Without an artifact server, send the HTML file to the human to open.
 3. Link the page from the ticket as an asset and give the human the URL.
 4. **Never republish a page the human may have open without asking first.** A republish reloads the page and can wipe their picks. Edit the local source, then ask: "Republish now? It reloads the page."
