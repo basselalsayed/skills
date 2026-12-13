@@ -1,0 +1,5 @@
+interface:
+  display_name: "Wayfinder (visual)"
+  short_description: "Map a large effort as decision tickets, decided on visual pages"
+policy:
+  allow_implicit_invocation: false
