@@ -178,8 +178,8 @@ qs.innerHTML=Q.map((q,i)=>`<section class="q" id="${q.id}" aria-labelledby="${q.
 <div class="qh"><span class="step">${q.tag}</span><h2 id="${q.id}-h">${i+1}. ${q.title}</h2>${q.decided?'<span class="rec">Decided</span>':''}</div>
 <p class="ctx">${q.ctx}</p>
 <div class="opts" role="radiogroup" aria-labelledby="${q.id}-h">${q.opts.map(o=>{const id=`${q.id}-${o.k}`;return `<label class="opt${q.decided?' locked':''}" data-q="${q.id}" data-k="${o.k}">
-<input type="radio" name="${q.id}" value="${o.k}" id="${id}"${q.decided?' disabled':''} aria-labelledby="${id}-name" aria-describedby="${id}-mock ${id}-why">
-<div class="oh"><b id="${id}-name">${o.k} · ${o.name}</b>${o.rec?'<span class="rec">Recommended</span>':''}<span class="tick" aria-hidden="true"></span></div>
+<input type="radio" name="${q.id}" value="${o.k}" id="${id}"${q.decided?' disabled':''} aria-labelledby="${id}-name${o.rec?` ${id}-rec`:''}" aria-describedby="${id}-mock ${id}-why">
+<div class="oh"><b id="${id}-name">${o.k} · ${o.name}</b>${o.rec?`<span class="rec" id="${id}-rec">Recommended</span>`:''}<span class="tick" aria-hidden="true"></span></div>
 <div class="m" id="${id}-mock">${o.mock}</div>
 <p class="why" id="${id}-why">${o.why}</p></label>`}).join('')}</div>
 <textarea id="${q.id}-n" data-n="${q.id}" placeholder="Note (optional)" aria-label="Note for decision ${i+1}"></textarea>
