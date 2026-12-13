@@ -108,6 +108,8 @@ Every HITL exchange in this skill — naming the destination, mapping the fronti
 
 **Start every page from [`assets/decision-page-template.html`](assets/decision-page-template.html).** Copy it, then fill in `TITLE`, `KEY`, `DECIDED`, `Q` and `MAP` at the top of its script. The template already holds the layout, the copy logic and the mock-up vocabulary. Don't restyle it per effort; one look across all decision pages is the point.
 
+**Keep the page one self-contained file.** All CSS goes in a `<style>` tag and all JS in a `<script>` tag inside the HTML. Never link a stylesheet or script file (`<link rel="stylesheet" href="…css">`, `<script src>`). Linked files often fail to load in IDE previews and file viewers, and the page then shows up unstyled. The one external link allowed is the Google Fonts stylesheet: if it fails, the page falls back to system fonts and still works.
+
 The look, so you can keep new mock-ups in it:
 
 - **Colour:** ice background `#dff1f7`, white cards, ink text `#06222e`, muted text `#3d5a66`, lines `#b9d9e4`. One accent, hot pink `#ff2e7e`: the selected option, the Recommended label, the primary button, the progress bar. Status tags only: green ok, red bad, amber warn, always with a word or symbol too. Dark mode swaps through `light-dark()`.
