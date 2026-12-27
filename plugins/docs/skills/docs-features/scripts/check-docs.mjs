@@ -25,6 +25,9 @@
 //   - every todo is linked from somewhere other than docs/todos/README.md
 //   - every ledger in docs/migration/: no empty cells, every destination resolves, dispositions well-formed, conflicts cite rule a-d
 //
+// Changelog day-files (DD-MM-YYYY.md) from before the one-file-per-branch format
+// are history and are not read.
+//
 // Exit 0 when clean, 1 on any failure, 2 on usage errors.
 
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
@@ -45,6 +48,7 @@ const ADR_HEADINGS = [
 ];
 const GUIDANCE_FILES = ["AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md"];
 const FORBIDDEN = /\.omc\/|archive\/ralplan/;
+const OLD_DAY_FILE = /^docs\/changelog\/\d{2}-\d{2}-\d{4}\.md$/;
 const TEXT_EXT = /\.(md|markdown|txt|ya?ml|json|toml)$/i;
 const DESIGN_STATUS = /^(proposed|accepted|superseded by \S.*)$/i;
 const INDEXED = ["technical-design", "runbooks", "research"];
@@ -195,7 +199,7 @@ export function checkDocs(rootArg) {
     errors.push(`docs:1: no docs/ directory under ${root}`);
     return errors;
   }
-  const files = walk(docsDir);
+  const files = walk(docsDir).filter((f) => !OLD_DAY_FILE.test(rel(f)));
   const mdFiles = files.filter((f) => f.endsWith(".md"));
   const guidance = GUIDANCE_FILES.map((f) => join(root, f)).filter((f) => existsSync(f));
   const inDir = (abs, d) => dirname(abs) === join(docsDir, d);
