@@ -1,6 +1,6 @@
 ---
 name: docs-features
-description: "Feature registry and decision docs under docs/: a master list of built and planned features (docs/features/README.md) with one doc per feature split into Current behaviour and Proposed changes, MADR 4.0 ADRs in docs/adr/, design docs in docs/design/, and project principles. Converts every approved plan into these docs before implementation. Use when the user approves a plan, when planning or shipping a feature, when changing a decision, when asked what exists or is planned, or to set up docs/ in a new repo. Can also be wired into Greptile reviews. Triggers on: approved plan, feature registry, feature doc, requirement, scenario, ADR, MADR, design doc, principles, built, shipped, evidence, check-docs, init docs."
+description: "Feature registry and decision docs under docs/: a master list of built and planned features (docs/features/README.md) with one doc per feature split into Current behaviour and Proposed changes, MADR 4.0 ADRs in docs/adr/, technical designs in docs/technical-design/, runbooks, research and project principles. Converts every approved plan into these docs before implementation. Use when the user approves a plan, when planning or shipping a feature, when changing a decision, when asked what exists or is planned, or to set up docs/ in a new or existing repo. Can also be wired into Greptile reviews. Triggers on: approved plan, feature registry, feature doc, requirement, scenario, ADR, MADR, technical design, runbook, principles, built, shipped, evidence, check-docs, init docs."
 allowed-tools:
   - Read
   - Edit
@@ -10,7 +10,7 @@ allowed-tools:
   - Grep
 ---
 
-# Docs: features, decisions, designs
+# Docs: features, decisions, technical designs
 
 `docs/` is the record of what a project is and why. Plans are inputs; once
 approved they are converted into these docs and stop being the record.
@@ -19,11 +19,17 @@ approved they are converted into these docs and stop being the record.
 | --- | --- |
 | `docs/README.md` | Map: what lives where, who reads what |
 | `docs/principles.md` | Invariants and non-goals; read before planning any feature |
-| `docs/features/README.md` | The registry: one row per feature, per phase |
+| `docs/features/README.md` | The registry: one row per feature, grouped by product area |
 | `docs/features/<slug>.md` | One feature: Current behaviour / Proposed changes |
 | `docs/adr/` | MADR 4.0 decision records and their index |
-| `docs/design/` | One technical design per file, linked from feature docs |
+| `docs/technical-design/` | How each part of the system works, with a status |
+| `docs/runbooks/` | Setup, deployment, release and incident steps |
+| `docs/research/` | Dated findings; evidence, not rules |
 | `docs/migration/` | Ledgers for absorbed plans |
+| `CONTEXT.md` (repo root) | Glossary, if the project has one; written by domain-modelling skills |
+
+There is one layout. Every project uses all of it; none adopts a subset. UX and
+visual design do not belong in `technical-design/`.
 
 ## First use (run before the task)
 
@@ -76,7 +82,10 @@ approved they are converted into these docs and stop being the record.
    copying are independent): **init** when `docs/features/README.md` is
    absent. Copy [assets/docs/](assets/docs/) into `docs/`, **creating only
    missing files**. List every file skipped because it already exists, then
-   run `scripts/check-docs.mjs` from the project root.
+   run `scripts/check-docs.mjs` from the project root. If `docs/` already held
+   other docs, or uses an older version of this layout, the check fails until
+   they are moved: agree the plan in
+   [references/migrating.md](references/migrating.md) with the user first.
 
 ## Registry upkeep and lifecycle
 
@@ -107,7 +116,7 @@ commit, before the first implementation commit.
 2. A `### Change:` block under Proposed changes in each affected feature doc.
 3. A MADR ADR only for significant new decisions; amend/supersede existing
    ADRs otherwise.
-4. A design doc per technical design section.
+4. A `docs/technical-design/<slug>.md` per technical design section.
 5. A todo per deferred item or open question (follow `docs-todo`).
 6. The conversion commit's changelog entry lists the IDs created (follow
    `docs-changelog`).
@@ -132,8 +141,10 @@ contains `docs/`; default: the current directory) and reads `<root>/docs` plus
 `AGENTS.md`, `CLAUDE.md` and `.claude/CLAUDE.md`. It verifies: links resolve
 (incl. ledger destinations and anchors); registry rows ⇄ feature files with
 matching ID and status; unique IDs; `built` rows have Evidence; ADR files ⇄
-index with MADR frontmatter and headings (Confirmation when accepted); todos
-linked from somewhere; statuses from the vocabulary; every Requirement has a
+index with MADR frontmatter and headings (Confirmation when accepted);
+technical designs have a status matching their index; every page is in its
+folder's index and every folder in the `docs/README.md` map; todos linked from
+somewhere; statuses from the vocabulary; every Requirement has a
 Scenario. It exits 0 when clean, 1 with `file:line` on problems, 2 on bad
 usage; `--self-test` runs its fixtures. Run it before every docs commit.
 
@@ -149,5 +160,6 @@ then `"check:docs": "node .agents/skills/docs-features/scripts/check-docs.mjs"`)
 | ADR format and rules | [references/adr-madr.md](references/adr-madr.md) |
 | Having Greptile review PRs against the ADRs | [references/greptile.md](references/greptile.md) |
 | Converting an approved plan | [references/plan-conversion.md](references/plan-conversion.md) |
+| Moving an existing project, or an older layout, to this standard | [references/migrating.md](references/migrating.md) |
 | Precedence policy and migration ledger | [references/precedence-and-ledger.md](references/precedence-and-ledger.md) |
 | The AGENTS.md section | [references/agents-md-section.md](references/agents-md-section.md) |

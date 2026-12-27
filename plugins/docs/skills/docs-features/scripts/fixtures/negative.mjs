@@ -83,9 +83,9 @@ export const cases = [
     apply: (m) => m.replace("docs/features/widget.md", "##### Scenario: dismiss\n", ""),
   },
   {
-    name: "Requirement without Scenario in a design doc",
-    match: /design\/backend\.md:\d+: "Requirement: Untested" has no/,
-    apply: (m) => m.append("docs/design/backend.md", "\n#### Requirement: Untested\nIt SHALL x.\n"),
+    name: "Requirement without Scenario in a technical design",
+    match: /technical-design\/backend\.md:\d+: "Requirement: Untested" has no/,
+    apply: (m) => m.append("docs/technical-design/backend.md", "\n#### Requirement: Untested\nIt SHALL x.\n"),
   },
   {
     name: "feature doc with no Requirement",
@@ -94,13 +94,13 @@ export const cases = [
   },
   {
     name: "link to a missing heading anchor",
-    match: /repo-ci\.md:\d+: broken link: \.\.\/design\/backend\.md#outbox-claim-ack-v2 \(no heading/,
+    match: /repo-ci\.md:\d+: broken link: \.\.\/technical-design\/backend\.md#outbox-claim-ack-v2 \(no heading/,
     apply: (m) => m.replace("docs/features/repo-ci.md", "backend.md#outbox-claim--ack-v2", "backend.md#outbox-claim-ack-v2"),
   },
   {
     name: "same-file anchor to a missing heading",
-    match: /design\/backend\.md:\d+: broken link: #plain-section-2/,
-    apply: (m) => m.replace("docs/design/backend.md", "(#plain-section-1)", "(#plain-section-2)"),
+    match: /technical-design\/backend\.md:\d+: broken link: #plain-section-2/,
+    apply: (m) => m.replace("docs/technical-design/backend.md", "(#plain-section-1)", "(#plain-section-2)"),
   },
   {
     name: "ADR not in the index",
@@ -157,13 +157,53 @@ export const cases = [
     apply: (m) => m.replace("docs/adr/README.md", "`docs/README.md:1`", "`src/**/*.ts`"),
   },
   {
-    name: "ADR index without Decision and Applies to columns",
-    match: null,
+    name: "ADR index without an Applies to column",
+    match: /docs\/adr\/README\.md:3: ADR index has no "applies to" column/,
+    apply: (m) => m.replace("docs/adr/README.md", "| Applies to |", "| Scope |"),
+  },
+  {
+    name: "registry row under an area heading is checked",
+    match: /F-201: registry status "built" != "planned"/,
+    apply: (m) => m.replace(REG, "| F-201 | Organising | planned |", "| F-201 | Organising | built |"),
+  },
+  {
+    name: "technical design without a status",
+    match: /technical-design\/backend\.md:1: technical design needs "- Status:/,
+    apply: (m) => m.replace("docs/technical-design/backend.md", "- Status: accepted · Features", "- Features"),
+  },
+  {
+    name: "technical design status differs from the index",
+    match: /technical-design\/README\.md:\d+: status "accepted" != "proposed"/,
+    apply: (m) => m.replace("docs/technical-design/backend.md", "Status: accepted", "Status: proposed"),
+  },
+  {
+    name: "technical design linked outside the index table",
+    match: /technical-design\/backend\.md:1: needs a table row/,
+    apply: (m) => {
+      m.replace("docs/technical-design/README.md", "| [backend.md](backend.md) | Outbox | F-001 | accepted |\n", "");
+      m.append("docs/technical-design/README.md", "\nSee [backend](backend.md).\n");
+    },
+  },
+  {
+    name: "runbook not listed in its folder's README",
+    match: /docs\/runbooks\/rollback\.md:1: not listed in docs\/runbooks\/README\.md/,
+    apply: (m) => m.write("docs/runbooks/rollback.md", "# Rollback\n"),
+  },
+  {
+    name: "file directly under docs/ that the map does not mention",
+    match: /docs\/stray-plan\.md:1: not in the map/,
+    apply: (m) => m.write("docs/stray-plan.md", "# Plan\n"),
+  },
+  {
+    name: "ledger under another name is checked",
+    match: /docs\/migration\/other\.md:\d+: empty "Unit" cell/,
     apply: (m) =>
-      m.write(
-        "docs/adr/README.md",
-        "# Decision records\n\n| ADR | Title | Status | Date |\n| --- | --- | --- | --- |\n| [0001](0001-use-ci-gate.md) | Use a CI gate | accepted | 23-10-2026 |\n| [0002](0002-pick-a-queue.md) | Pick a queue | superseded by ADR-0001 | 20-10-2026 |\n",
-      ),
+      m.write("docs/migration/other.md", "| Source | Unit | Destination | Conflict |\n| --- | --- | --- | --- |\n| §1 |  | dropped: review history | — |\n"),
+  },
+  {
+    name: "migration doc without a ledger table",
+    match: /docs\/migration\/other\.md:1: no ledger table/,
+    apply: (m) => m.write("docs/migration/other.md", "# Notes\n"),
   },
   {
     name: "ADR applies to a linked path with spaces that is missing",
@@ -177,8 +217,8 @@ export const cases = [
   },
   {
     name: "archive/ralplan reference under docs/",
-    match: /docs\/changelog\/24-10-2026\.md:\d+: forbidden reference "archive\/ralplan"/,
-    apply: (m) => m.append("docs/changelog/24-10-2026.md", "Frozen on archive/ralplan-v20.\n"),
+    match: /docs\/changelog\/2026-10-24-fixture-tree\.md:\d+: forbidden reference "archive\/ralplan"/,
+    apply: (m) => m.append("docs/changelog/2026-10-24-fixture-tree.md", "Frozen on archive/ralplan-v20.\n"),
   },
   {
     name: "todo linked only from the todos index",
@@ -195,13 +235,13 @@ export const cases = [
   },
   {
     name: "ledger destination with a missing anchor",
-    match: /ralplan-v20-ledger\.md:\d+: destination docs\/design\/backend\.md#no-such-heading: no heading/,
-    apply: (m) => m.replace(LEDGER, "docs/design/backend.md#outbox-claim--ack-v2", "docs/design/backend.md#no-such-heading"),
+    match: /ralplan-v20-ledger\.md:\d+: destination docs\/technical-design\/backend\.md#no-such-heading: no heading/,
+    apply: (m) => m.replace(LEDGER, "docs/technical-design/backend.md#outbox-claim--ack-v2", "docs/technical-design/backend.md#no-such-heading"),
   },
   {
     name: "ledger destination file missing",
-    match: /destination docs\/design\/gone\.md does not exist/,
-    apply: (m) => m.replace(LEDGER, "docs/adr/0002-pick-a-queue.md |", "docs/design/gone.md |"),
+    match: /destination docs\/technical-design\/gone\.md does not exist/,
+    apply: (m) => m.replace(LEDGER, "docs/adr/0002-pick-a-queue.md |", "docs/technical-design/gone.md |"),
   },
   {
     name: "ledger todo disposition without a todo file",

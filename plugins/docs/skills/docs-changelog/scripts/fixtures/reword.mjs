@@ -1,22 +1,22 @@
 // After a reword/amend the commit is checked as amended.
-import { DAY, NEXT_DATE, NEXT_DAY } from "./_repo.mjs";
+import { LOG, logFile } from "./_repo.mjs";
 
 export const cases = [
   {
-    name: "reworded subject with updated entry passes",
+    name: "reworded subject with an updated line passes",
     expect: "pass",
     build(repo) {
       const base = repo.activate();
       repo.change("feat: old name");
-      repo.write(`docs/changelog/${DAY}.md`, `\n## docs: add changelog\nTouches F-001.\n\n## feat: new name\nTouches F-001.\n`);
+      repo.write(LOG, logFile("docs: add changelog", "feat: new name"));
       repo.commit("feat: new name", { amend: true });
       return `${base}..HEAD`;
     },
   },
   {
-    name: "reworded subject with stale entry fails",
+    name: "reworded subject with a stale line fails",
     expect: "fail",
-    match: /no "## feat: new name" heading/,
+    match: /does not add "- feat: new name"/,
     build(repo) {
       const base = repo.activate();
       repo.change("feat: old name");
@@ -25,25 +25,12 @@ export const cases = [
     },
   },
   {
-    name: "redated commit with entry left in the old day-file fails",
-    expect: "fail",
-    match: /author date 24-10-2026/,
-    build(repo) {
-      const base = repo.activate();
-      repo.change("feat: moved");
-      repo.commit("feat: moved", { amend: true, date: NEXT_DATE });
-      return `${base}..HEAD`;
-    },
-  },
-  {
-    name: "redated commit with entry moved to the new day-file passes",
+    name: "redated commit passes without changes",
     expect: "pass",
     build(repo) {
       const base = repo.activate();
       repo.change("feat: moved");
-      repo.write(`docs/changelog/${DAY}.md`, `\n## docs: add changelog\nTouches F-001.\n`);
-      repo.entry("feat: moved", "Touches F-001.", NEXT_DAY);
-      repo.commit("feat: moved", { amend: true, date: NEXT_DATE });
+      repo.commit("feat: moved", { amend: true, date: "2026-11-02T09:00:00+02:00" });
       return `${base}..HEAD`;
     },
   },

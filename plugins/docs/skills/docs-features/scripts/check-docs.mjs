@@ -8,20 +8,22 @@
 //   - markdown links under docs/ resolve, including #anchors (GitHub slugs)
 //   - docs/features/README.md registry rows <-> feature docs: matching ID and
 //     status, unique IDs, status vocabulary, a Depends on value, a link
-//   - each T-ID (T0.1, T1.19, ...) in the registry Plan tasks column is in one row
+//   - each T-ID (T0.1, T1.19, ...) in the optional Plan tasks column is in one row
 //   - built features carry an Evidence line
 //   - feature docs have >=1 Requirement; every `#### Requirement:` has a
 //     `##### Scenario:` (optional in Phase 2/3 feature docs)
 //   - docs/adr/NNNN-*.md <-> docs/adr/README.md index (status and date match),
 //     MADR frontmatter (status, date, decision-makers) and headings, and
-//     `### Confirmation` when accepted; index `Decision` and `Applies to` cells
-//     are filled when the index has those columns, and paths in backticks (with
-//     a slash) under `Applies to` exist for accepted ADRs
+//     `### Confirmation` when accepted; the index has filled `Decision` and
+//     `Applies to` cells, and paths in backticks (with a slash) under
+//     `Applies to` exist for accepted ADRs
+//   - technical designs have a status that matches docs/technical-design/README.md
+//   - pages in technical-design/, runbooks/ and research/ are linked from that
+//     folder's README, and everything directly under docs/ is in docs/README.md
 //   - no `.omc/` or `archive/ralplan` references under docs/ or in
 //     AGENTS.md, CLAUDE.md, .claude/CLAUDE.md
 //   - every todo is linked from somewhere other than docs/todos/README.md
-//   - docs/migration/ralplan-v20-ledger.md (if present): no empty cells, every
-//     destination resolves, dispositions well-formed, conflicts cite rule a-d
+//   - every ledger in docs/migration/: no empty cells, every destination resolves, dispositions well-formed, conflicts cite rule a-d
 //
 // Exit 0 when clean, 1 on any failure, 2 on usage errors.
 
@@ -44,7 +46,8 @@ const ADR_HEADINGS = [
 const GUIDANCE_FILES = ["AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md"];
 const FORBIDDEN = /\.omc\/|archive\/ralplan/;
 const TEXT_EXT = /\.(md|markdown|txt|ya?ml|json|toml)$/i;
-const LEDGER = "docs/migration/ralplan-v20-ledger.md";
+const DESIGN_STATUS = /^(proposed|accepted|superseded by \S.*)$/i;
+const INDEXED = ["technical-design", "runbooks", "research"];
 const DASH = /^[—–-]+$/;
 
 // ---------- markdown parsing ----------
@@ -274,7 +277,7 @@ export function checkDocs(rootArg) {
     if (featureDocs.has(id)) err(abs, h1.line, `duplicate feature ID ${id} (also ${rel(featureDocs.get(id).abs)})`);
     const fields = bulletFields(doc, "Status");
     const status = fields?.status?.toLowerCase();
-    if (!fields) err(abs, 1, `missing "- Status: ... · Phase: ..." line`);
+    if (!fields) err(abs, 1, `missing "- Status: ..." line`);
     else if (!STATUSES.includes(status)) err(abs, fields.line, `status "${fields.status}" not in ${STATUSES.join("|")}`);
     const phase = fields?.phase ?? "";
     if (status === "built") {
@@ -297,7 +300,7 @@ export function checkDocs(rootArg) {
     const reg = parse(registryAbs);
     const rowIds = new Map();
     const taskRows = new Map();
-    for (const t of reg.tables.filter((t) => /^Phase\b/i.test(t.heading))) {
+    for (const t of reg.tables.filter((t) => t.header.some((c) => cleanCell(c).toLowerCase() === "id"))) {
       const col = (name) => t.header.findIndex((c) => cleanCell(c).toLowerCase().startsWith(name));
       const cols = {
         id: col("id"),
@@ -307,9 +310,9 @@ export function checkDocs(rootArg) {
         tasks: col("plan tasks"),
       };
       for (const [k, v] of Object.entries(cols)) {
-        if (v === -1) err(registryAbs, t.line, `registry table under "${t.heading}" has no "${k}" column`);
+        if (v === -1 && k !== "tasks") err(registryAbs, t.line, `registry table under "${t.heading}" has no "${k}" column`);
       }
-      if (Object.values(cols).includes(-1)) continue;
+      if ([cols.status, cols.depends, cols.docs].includes(-1)) continue;
       for (const row of t.rows) {
         const cell = (k) => row.cells[cols[k]] ?? "";
         const id = cleanCell(cell("id"));
@@ -361,7 +364,10 @@ export function checkDocs(rootArg) {
       const col = (name) => t.header.findIndex((c) => cleanCell(c).toLowerCase() === name);
       const [sCol, dCol] = [col("status"), col("date")];
       const aCol = col("applies to");
-      const filled = ["decision", "applies to"].map((name) => [name, col(name)]).filter(([, i]) => i !== -1);
+      const filled = ["decision", "applies to"].map((name) => [name, col(name)]);
+      if (t.rows.some((r) => /\]\(\s*<?[^)]*\d{4}-[^)]+\.md/.test(r.raw))) {
+        for (const [name, i] of filled) if (i === -1) err(adrIndexAbs, t.line, `ADR index has no "${name}" column`);
+      }
       for (const row of t.rows) {
         for (const m of row.raw.matchAll(/\]\(\s*<?([^)\s>#]+)/g)) {
           const p = resolve(dirname(adrIndexAbs), m[1]);
@@ -371,7 +377,7 @@ export function checkDocs(rootArg) {
             status: sCol === -1 ? null : cleanCell(row.cells[sCol] ?? ""),
             date: dCol === -1 ? null : cleanCell(row.cells[dCol] ?? ""),
             paths: aCol === -1 ? [] : [...(row.cells[aCol] ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter(isRepoPath),
-            blank: filled.filter(([, i]) => !cleanCell(row.cells[i] ?? "")).map(([name]) => name),
+            blank: filled.filter(([, i]) => i !== -1 && !cleanCell(row.cells[i] ?? "")).map(([name]) => name),
           });
         }
       }
@@ -424,18 +430,72 @@ export function checkDocs(rootArg) {
     }
   }
 
+  // Technical designs: a status in the doc and the same one in the index.
+  const designDir = join(docsDir, "technical-design");
+  const designIndexAbs = join(designDir, "README.md");
+  const designRows = new Map(); // abs -> { line, status }
+  if (existsSync(designIndexAbs)) {
+    for (const t of parse(designIndexAbs).tables) {
+      const sCol = t.header.findIndex((c) => cleanCell(c).toLowerCase() === "status");
+      for (const row of t.rows) {
+        const target = row.cells[0]?.match(/\]\(\s*<?([^)\s>#]+)/)?.[1];
+        if (target) designRows.set(resolve(designDir, target), { line: row.line, status: sCol === -1 ? "" : cleanCell(row.cells[sCol] ?? "") });
+      }
+    }
+  }
+  for (const abs of mdFiles.filter((f) => f.startsWith(designDir + sep) && f !== designIndexAbs)) {
+    const fields = bulletFields(parse(abs), "Status");
+    const status = cleanCell(fields?.status ?? "");
+    if (!DESIGN_STATUS.test(status)) {
+      err(abs, fields?.line ?? 1, `technical design needs "- Status: proposed|accepted|superseded by <design>", got "${status}"`);
+      continue;
+    }
+    const row = designRows.get(abs);
+    if (!row && linkedFrom.get(abs)?.has(designIndexAbs)) {
+      err(abs, 1, `needs a table row in docs/technical-design/README.md with an inline link in the first cell`);
+    } else if (row && row.status.toLowerCase() !== status.toLowerCase()) {
+      err(designIndexAbs, row.line, `status "${row.status}" != "${status}" in ${rel(abs)}`);
+    }
+  }
+
+  // Folder indexes, and the map of docs/ itself.
+  for (const dir of INDEXED) {
+    const index = join(docsDir, dir, "README.md");
+    for (const abs of mdFiles.filter((f) => f.startsWith(join(docsDir, dir) + sep) && f !== index)) {
+      if (!linkedFrom.get(abs)?.has(index)) err(abs, 1, `not listed in docs/${dir}/README.md`);
+    }
+  }
+  const mapAbs = join(docsDir, "README.md");
+  if (!existsSync(mapAbs)) {
+    errors.push(`docs/README.md:1: map of docs/ is missing`);
+  } else {
+    const map = parse(mapAbs);
+    const mapped = new Set([
+      ...map.links.map(({ target }) => resolveLink(mapAbs, target)?.abs).filter(Boolean),
+      ...map.lines.flatMap((l, i) => (map.code[i] ? [] : [...l.matchAll(/`([^`\s]+)`/g)].map((m) => join(docsDir, m[1].replace(/^docs\//, ""))))),
+    ].map((abs) => relative(docsDir, abs).split(sep)[0]));
+    for (const top of new Set(files.map((f) => relative(docsDir, f).split(sep)[0]))) {
+      if (top !== "README.md" && !mapped.has(top)) err(join(docsDir, top), 1, `not in the map in docs/README.md; move it to the folder for its kind, or add it to the map`);
+    }
+  }
+
   // Todos.
   for (const abs of mdFiles.filter((f) => inDir(f, "todos") && basename(f) !== "README.md")) {
     const from = [...(linkedFrom.get(abs) ?? [])].filter((f) => f !== join(docsDir, "todos", "README.md"));
-    if (from.length === 0) err(abs, 1, `todo is not linked from any feature doc, ADR or design doc`);
+    if (from.length === 0) err(abs, 1, `todo is not linked from any feature doc, ADR or technical design`);
   }
 
-  // Migration ledger.
-  const ledgerAbs = join(root, LEDGER);
-  if (existsSync(ledgerAbs)) {
+  // Migration ledgers.
+  for (const ledgerAbs of mdFiles.filter((f) => inDir(f, "migration") && basename(f) !== "README.md")) {
     const doc = parse(ledgerAbs);
-    for (const t of doc.tables.filter((t) => /^source/i.test(cleanCell(t.header[0] ?? "")))) {
+    const tables = doc.tables.filter((t) => /^source/i.test(cleanCell(t.header[0] ?? "")));
+    if (tables.length === 0) err(ledgerAbs, 1, `no ledger table (first column "Source")`);
+    for (const t of tables) {
       const names = t.header.map(cleanCell);
+      if (names.length !== 4) {
+        err(ledgerAbs, t.line, `ledger table needs 4 columns (source, unit, destination, conflict), has ${names.length}`);
+        continue;
+      }
       for (const row of t.rows) {
         if (row.cells.length !== names.length) {
           err(ledgerAbs, row.line, `row has ${row.cells.length} cells, header has ${names.length}`);

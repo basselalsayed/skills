@@ -1,7 +1,7 @@
 # F-002: Widget
 - Status: planned · Phase: 0 · Plan tasks: T0.2, T0.3 · Depends on: F-001
 - Evidence:
-- Decisions: — · Design: [backend](../design/backend.md#plain-section)
+- Decisions: — · Design: [backend](../technical-design/backend.md#plain-section)
 
 ## Current behaviour
 

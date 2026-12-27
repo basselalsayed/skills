@@ -1,4 +1,5 @@
 # Backend
+- Status: accepted · Features: F-001, F-002
 
 ## Outbox: claim · ack (v2)
 

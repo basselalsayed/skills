@@ -44,4 +44,4 @@ decision is violated.>
 
 ## More Information
 
-<Feature IDs, design docs, task IDs, supersession, source plan section.>
+<Feature IDs, technical designs, task IDs, supersession, source plan section.>

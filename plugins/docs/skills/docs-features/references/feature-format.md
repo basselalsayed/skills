@@ -2,19 +2,19 @@
 
 ## Registry: `docs/features/README.md`
 
-One table per phase plus the non-goals. Humans track status here; agents read
-the row, then the linked feature doc, then only the ADR/design sections it
-links.
+One table per product area (Chat, Billing, Sign-in) plus the non-goals. Humans track status here; agents read
+the row, then the linked feature doc, then only the ADR and technical design
+sections it links.
 
 ```markdown
 # Features
-Humans track status here; agents read the row, then the linked feature doc, then only the ADR/design sections it links.
+Humans track status here; agents read the row, then the linked feature doc, then only the ADR/technical design sections it links.
 Status: planned | in-progress | built (needs Evidence) | deferred (links a todo) | dropped
 
-## Phase 0: Foundations
-| ID | Feature | Status | Requirement (one line) | Depends on | Docs | Plan tasks |
-| --- | --- | --- | --- | --- | --- | --- |
-| F-001 | Repo, CI and lint gate | in-progress | CI runs fmt, lint and the layer checks; seeded violations fail | — | [spec](repo-ci-gate.md) · ADR-0005 | T0.1 |
+## Engineering
+| ID | Feature | Status | Requirement (one line) | Depends on | Docs |
+| --- | --- | --- | --- | --- | --- |
+| F-001 | Repo, CI and lint gate | in-progress | CI runs fmt, lint and the layer checks; seeded violations fail | — | [spec](repo-ci-gate.md) · ADR-0005 |
 
 ## Non-goals (never build)
 - ...
@@ -22,25 +22,26 @@ Status: planned | in-progress | built (needs Evidence) | deferred (links a todo)
 
 Row rules:
 
-- `ID` is `F-NNN`, unique, stable, never reused. Encoding the phase in the
-  hundreds digit (`F-0NN`, `F-1NN`, `F-15N` for a Phase 1.5) keeps rows easy
-  to place.
+- Group by what the product does, not by when it was built. Work with no user
+  of its own goes under an area such as Engineering.
+- `ID` is `F-NNN`: the next free number, stable, never reused. Moving a feature
+  to another area does not change it.
 - `Status` is one of `planned`, `in-progress`, `built`, `deferred`, `dropped`.
   `deferred` links a `docs/todos/` file. `built` requires an `Evidence:` line
   in the feature doc.
 - `Depends on` lists feature IDs, or `—`.
 - `Docs` has at least one link; the first is the feature doc.
-- `Plan tasks` keeps the source plan's task IDs as aliases (traceability); a
-  task ID appears in exactly one row.
+- An optional `Plan tasks` column keeps the source plan's task IDs as aliases;
+  a task ID appears in exactly one row.
 - Verify status against the repo before writing it: code wins over the plan.
 
 ## Feature doc: `docs/features/<slug>.md`
 
 ```markdown
 # F-104: Worker badge
-- Status: planned · Phase: 1 · Plan tasks: T1.8, T1.9 · Depends on: F-101, F-112
+- Status: planned · Depends on: F-101, F-112
 - Evidence: (required when built: test name / CI job / commit)
-- Decisions: ADR-0001 · Design: [worker-badge](../design/worker-badge.md) · Deferred: [slug](../todos/slug.md)
+- Decisions: ADR-0001 · Technical design: [worker-badge](../technical-design/worker-badge.md) · Deferred: [slug](../todos/slug.md)
 
 ## Current behaviour
 (empty until built; then the verified contract, as Requirement/Scenario blocks)
@@ -61,8 +62,9 @@ Rules:
 
 - The header `Status` matches the registry row.
 - Every `#### Requirement:` has a `SHALL` sentence and at least one
-  `##### Scenario:` written as `WHEN … THEN …`. Far-future phases may carry
-  Requirements without Scenarios and a "re-plan before starting" note.
+  `##### Scenario:` written as `WHEN … THEN …`. A project that plans in
+  phases may add `· Phase: 2` to the header; Phase 2 and 3 docs may leave out
+  Scenarios and carry a "re-plan before starting" note.
 - Links are repo-relative Markdown links that resolve.
 - Each open question links a todo; each deferred item is a todo.
 

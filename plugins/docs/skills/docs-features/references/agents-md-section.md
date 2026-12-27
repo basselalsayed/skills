@@ -13,12 +13,14 @@ Conventions for `docs/` come from the `docs-*` skills (vendored under `.agents/s
 | --- | --- | --- |
 <!-- docs-features -->
 | Project invariants | `docs/principles.md` | Read before planning any feature |
-| What exists / is planned | `docs/features/README.md` | Row → feature doc → only the linked ADR/design. "Current behaviour" is what ships; "Proposed changes" is approved work. Update on ship with evidence. Follow `docs-features` |
+| What exists / is planned | `docs/features/README.md` | Row → feature doc → only the linked ADR/technical design. "Current behaviour" is what ships; "Proposed changes" is approved work. Update on ship with evidence. Follow `docs-features` |
 | Why something was decided | `docs/adr/README.md` | Significant decisions get a MADR ADR; amend or supersede rather than duplicate |
-| Technical designs | `docs/design/README.md` | One file per design, linked from a feature doc |
-| An approved plan | the plan file | Convert into docs before implementation (features, ADRs, designs, todos). The plan file is not the record. Follow `docs-features` |
+| How a part of the system works | `docs/technical-design/README.md` | One file per part, linked from a feature doc. `proposed` ones are not approved yet |
+| How to set up, deploy or operate it | `docs/runbooks/README.md` | Fix the runbook in the PR that changes what it describes |
+| What a term means | `CONTEXT.md` | If present, use its words |
+| An approved plan | the plan file | Convert into docs before implementation (features, ADRs, technical designs, todos). The plan file is not the record. Follow `docs-features` |
 <!-- docs-changelog -->
-| What changed | `docs/changelog/DD-MM-YYYY.md` | EVERY in-scope commit appends an entry, staged in the same commit. Follow `docs-changelog` |
+| What changed and why | `docs/changelog/YYYY-MM-DD-<branch>.md` | One file per branch. EVERY in-scope commit adds its line, staged in the same commit. Follow `docs-changelog` |
 <!-- docs-todo -->
 | Deferred work | `docs/todos/` | Deferred features/fixes become a committed file; delete when shipped. Follow `docs-todo` |
 <!-- docs-skills:end -->
@@ -39,7 +41,7 @@ Conventions for `docs/` come from the `docs-*` skills (vendored under `.agents/s
 
 ## This skill's block
 
-The `<!-- docs-features -->` marker and the five rows under it in the full
+The `<!-- docs-features -->` marker and the seven rows under it in the full
 section above.
 
 ## Placement
@@ -47,4 +49,5 @@ section above.
 Blocks keep a fixed order inside the section: `docs-features`,
 `docs-changelog`, `docs-todo`. This block is first: insert it immediately
 after the table head (`| --- | --- | --- |`). If `<!-- docs-features -->`
-already exists, change nothing. The section stays at most 20 lines.
+already exists, change nothing unless its rows differ from the ones above; then
+update them. The section stays at most 20 lines.

@@ -20,7 +20,7 @@ Conventions for `docs/` come from the `docs-*` skills (vendored under `.agents/s
 
 ```markdown
 <!-- docs-changelog -->
-| What changed | `docs/changelog/DD-MM-YYYY.md` | EVERY in-scope commit appends an entry, staged in the same commit. Follow `docs-changelog` |
+| What changed and why | `docs/changelog/YYYY-MM-DD-<branch>.md` | One file per branch. EVERY in-scope commit adds its line, staged in the same commit. Follow `docs-changelog` |
 ```
 
 ## Placement
@@ -29,4 +29,4 @@ Blocks keep a fixed order inside the section: `docs-features`,
 `docs-changelog`, `docs-todo`. Insert this block immediately before the
 `<!-- docs-todo -->` marker if it exists, otherwise immediately before
 `<!-- docs-skills:end -->`. If `<!-- docs-changelog -->` already exists, change
-nothing.
+nothing unless its row differs from the one above; then update it.

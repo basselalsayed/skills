@@ -1,6 +1,6 @@
 ---
 name: docs-changelog
-description: "Per-commit engineering journal under docs/changelog/: one file per day (DD-MM-YYYY.md), and every in-scope commit appends a `## <subject>` entry to that file, staged in the same commit. Use whenever you are about to commit in a repo with docs/changelog/, when amending or rebasing commits, when setting up or fixing the changelog CI check, or when the user asks what changed on a day. Triggers on: commit, changelog, journal, check-changelog, activation boundary, rebase, amend, revert."
+description: "Engineering journal under docs/changelog/: one file per branch (YYYY-MM-DD-<branch>.md) saying why the change was made, with every in-scope commit listed in it by the commit itself. Use whenever you are about to commit in a repo with docs/changelog/, when amending or rebasing commits, when setting up or fixing the changelog CI check, or when the user asks what changed and why. Triggers on: commit, changelog, journal, check-changelog, activation boundary, rebase, amend, revert."
 allowed-tools:
   - Read
   - Edit
@@ -12,9 +12,9 @@ allowed-tools:
 
 # Docs: changelog
 
-`docs/changelog/` is an engineering journal by explicit preference: one entry
-per development commit, written by whoever makes the commit. It is **not** a
-curated release changelog in the Keep-a-Changelog sense.
+`docs/changelog/` is an engineering journal by explicit preference: one file per
+branch that says why the change was made, listing every development commit. It is
+**not** a curated release changelog in the Keep-a-Changelog sense.
 
 ## First use (run before the task)
 
@@ -69,35 +69,49 @@ curated release changelog in the Keep-a-Changelog sense.
    (create only; never overwrite) and tell the user to fill in the activation
    SHA after the first commit that follows this convention.
 
-## Entry format
+## File format
 
-File `docs/changelog/DD-MM-YYYY.md`, named by the commit's **author date**
-(`git log -1 --format=%ad --date=format:%d-%m-%Y`):
+One file per branch: `docs/changelog/YYYY-MM-DD-<branch>.md`. The date is the day
+the branch started, written year first so files sort by date. `<branch>` is the
+branch name or a short slug, in lower case with `-` for `/`.
 
 ```markdown
-# 23-10-2026
-## <commit subject, verbatim>
-One to three lines. Name feature IDs, ADR numbers, todo slugs (plain text, not links) touched.
+# <What the branch does, in plain words>
+- PR: #49 · Refs: F-104, ADR-0007, todo flaky-ci
+
+Why this was needed and what is different now, in one to four sentences.
+
+**Watch out:** follow-up steps, risks or surprises. Leave out if none.
+
+## Commits
+- <commit subject, verbatim>
+- <commit subject, verbatim>
 ```
 
-Create the file with its `# DD-MM-YYYY` heading if it does not exist; append
-otherwise. Entries are append-only, so two branches touching one day-file
-conflict only trivially.
+The `- PR: … · Refs: …` line is optional. Add the PR number once it exists, with
+the next commit; do not make a commit only for that. `Refs` names feature IDs,
+ADR numbers and todo slugs as plain text, not links.
+
+The summary is for what the diff and `git log` do not show: the reason, the
+effect and the catch. Do not restate the commit list.
 
 ## Per-commit procedure
 
 1. Settle the commit subject first.
-2. Append `## <subject>` plus at least one body line to today's day-file.
-   Mention feature IDs (`F-104`), ADR numbers (`ADR-0007`) and todo slugs that
-   the commit creates, changes or closes.
-3. `git add docs/changelog/<day>.md` together with the change, in the **same**
-   commit.
-4. `fixup!` / `squash!` prefixes are stripped before comparison, so a fixup
-   commit's entry uses the target subject. A revert commit's entry says what it
-   reverts.
-5. After a rebase or amend that changes a subject or the author date, update
-   the entry in that same commit; the checker verifies the final commits as
-   they are.
+2. On the branch's first commit, create the file with a title and summary. If the
+   branch already has a file (`git diff --name-only <base>...HEAD --
+   docs/changelog`), use that one.
+3. Add `- <subject>` at the end of `## Commits`. When the commit changes what the
+   branch does or why, update the summary, and `Refs` for any feature, ADR or
+   todo it creates, changes or closes.
+4. `git add` the file together with the change, in the **same** commit.
+5. `fixup!`, `squash!` and `amend!` commits need no line when their target is
+   listed. For a revert, the summary says what it undoes.
+6. After a rebase or amend that changes a subject, update its line in that same
+   commit; the checker verifies the final commits as they are.
+
+A new branch gets a new file, even when it continues earlier work. Never add to a
+file that is already merged.
 
 ## Policy (recorded in `docs/changelog/README.md`)
 
@@ -106,9 +120,25 @@ conflict only trivially.
 - **Scope:** development commits as they appear in a PR. Merge commits,
   squash-merge commits created by GitHub on `main`, and commits authored by
   `renovate[bot]` are exempt.
-- **Entry rule:** each in-scope commit adds, as `+` lines in its own diff, a
-  `## <subject>` heading equal to its subject in the day-file named by its
-  author date, plus at least one body line.
+- **Entry rule:** each in-scope commit adds, in its own diff, a `- <subject>`
+  line equal to its subject. At the end of the range that line is under
+  `## Commits` in a branch file that has a title and a summary.
+
+## Moving from day-files
+
+Projects that used one `DD-MM-YYYY.md` file per day switch like this:
+
+1. Leave the old files as they are. They stay readable, and the checker ignores
+   them.
+2. Replace `docs/changelog/README.md` with the
+   [template](assets/docs/changelog/README.md), and add this branch's file, in
+   one commit.
+3. In the next commit, record the first one's SHA as the activation boundary.
+   Branches started before it only need to merge the updated `main`; their
+   commits are then exempt. Squash and rebase merges replace that SHA, so in
+   those projects record the new one from `main` right after merging. Until it
+   resolves, the checker warns and also checks the older branches.
+4. Remove a `merge=union` rule for the day-files from `.gitattributes`.
 
 ## Checker
 

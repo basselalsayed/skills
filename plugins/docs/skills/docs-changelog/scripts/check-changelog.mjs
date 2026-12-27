@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-// Checks that every in-scope commit in a range adds its own changelog entry.
+// Checks that every in-scope commit in a range is recorded in the changelog.
 //
 // Usage:  node check-changelog.mjs <base>..<head>
 //         node check-changelog.mjs --self-test
 //
-// Entry rule (docs/changelog/README.md): each in-scope commit adds, as `+`
-// lines in its own diff, a `## <subject>` heading in
-// docs/changelog/<DD-MM-YYYY>.md (named by its author date) followed by at
-// least one body line. `fixup!`/`squash!` prefixes are stripped before the
-// subject is compared. A revert's entry names the reverted commit (SHA prefix
-// or subject).
+// Entry rule (docs/changelog/README.md): one file per branch,
+// docs/changelog/<YYYY-MM-DD>-<branch>.md, with a title, a summary of why, and a
+// `## Commits` list. Each in-scope commit adds a `- <subject>` line to such a
+// file in its own diff. At the head of the range that line is under `## Commits`
+// in a file that has a title and a summary. A `fixup!`/`squash!`/`amend!` commit
+// needs no line of its own when its target is already listed. A revert's
+// subject or the summary names the reverted commit (SHA prefix or subject).
 //
 // Exempt: merge commits, GitHub squash-merges (committer noreply@github.com,
 // subject ending `(#N)`), commits authored by renovate[bot], and commits
@@ -28,12 +29,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const CHANGELOG_DIR = "docs/changelog";
 const README = `${CHANGELOG_DIR}/README.md`;
+const BRANCH_FILE = /^docs\/changelog\/\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])-[a-z0-9][a-z0-9._-]*\.md$/;
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const SKILL_NAME = basename(dirname(SCRIPT_DIR));
 
 function git(cwd, args, { allowFail = false } = {}) {
   try {
-    return execFileSync("git", ["-c", "log.showSignature=false", "-c", "core.quotepath=off", ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    return execFileSync("git", ["-c", "log.showSignature=false", "-c", "core.quotepath=off", ...args], { cwd, encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"] });
   } catch (err) {
     if (allowFail) return null;
     throw new Error(`git ${args.join(" ")}: ${(err.stderr || err.message).trim()}`);
@@ -51,21 +53,20 @@ function stripPrefixes(subject) {
 
 function listCommits(cwd, range) {
   // %x1f between fields, %x1e between commits; %B last because it may hold anything.
-  const fmt = ["%H", "%P", "%an", "%ae", "%ce", "%ad", "%s", "%B"].join("%x1f") + "%x1e";
-  const out = git(cwd, ["log", "--reverse", "--date=format:%d-%m-%Y", `--format=${fmt}`, range]);
+  const fmt = ["%H", "%P", "%an", "%ae", "%ce", "%s", "%B"].join("%x1f") + "%x1e";
+  const out = git(cwd, ["log", "--reverse", `--format=${fmt}`, range]);
   return out
     .split("\x1e")
     .map((rec) => rec.replace(/^\n/, ""))
     .filter((rec) => rec.length > 0)
     .map((rec) => {
-      const [sha, parents, authorName, authorEmail, committerEmail, date, subject, body] = rec.split("\x1f");
+      const [sha, parents, authorName, authorEmail, committerEmail, subject, body] = rec.split("\x1f");
       return {
         sha,
         parents: parents.split(" ").filter(Boolean),
         authorName,
         authorEmail,
         committerEmail,
-        date,
         subject,
         body,
       };
@@ -97,14 +98,64 @@ function exemption(c, cwd, boundary) {
   return null;
 }
 
-function addedLines(cwd, c, path) {
-  const args = ["show", "--format=", "--unified=0", "--no-color", "--no-ext-diff"];
+// Lines `c` adds to branch files, and which files those are.
+function addedLines(cwd, c) {
+  const args = ["show", "--format=", "--unified=0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"];
   if (c.parents.length === 0) args.push("--root");
-  const out = git(cwd, [...args, c.sha, "--", path]);
+  const lines = [];
+  const paths = new Set();
+  let path = null;
+  for (const l of git(cwd, [...args, c.sha, "--", CHANGELOG_DIR]).split("\n")) {
+    if (l.startsWith("diff --git ")) path = null;
+    else if (path === null && l.startsWith("+++ b/")) path = l.slice(6).trim();
+    else if (path && BRANCH_FILE.test(path) && l.startsWith("+")) {
+      lines.push(l.slice(1).trimEnd());
+      paths.add(path);
+    }
+  }
+  return { lines, paths };
+}
+
+// Branch files in the tree of `rev` that have the exact line `bullet`.
+function filesListing(cwd, rev, bullet) {
+  const out = git(cwd, ["grep", "--no-color", "-l", "-F", "-e", bullet, rev, "--", CHANGELOG_DIR], { allowFail: true }) ?? "";
   return out
     .split("\n")
-    .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
-    .map((l) => l.slice(1));
+    .map((l) => l.slice(rev.length + 1))
+    .filter((p) => BRANCH_FILE.test(p))
+    .filter((p) => git(cwd, ["show", `${rev}:${p}`]).split(/\r?\n/).some((l) => l.trimEnd() === bullet));
+}
+
+function parseFile(path, text) {
+  const lines = text.split(/\r?\n/).map((l) => l.trimEnd());
+  const title = lines.findIndex((l) => /^#\s+\S/.test(l));
+  const list = lines.findIndex((l) => /^##\s+Commits$/.test(l));
+  const commits = [];
+  if (list !== -1) {
+    for (const l of lines.slice(list + 1)) {
+      if (/^#{1,2}\s/.test(l)) break;
+      if (l.startsWith("- ")) commits.push(l.slice(2));
+    }
+  }
+  const prose = lines
+    .slice(title + 1, list === -1 ? undefined : list)
+    .filter((l) => l.trim() && !/^(#{1,6}\s|- (PR|Refs):|<)/.test(l));
+  const error =
+    title === -1 ? `${path} has no "# <title>"`
+    : list === -1 ? `${path} has no "## Commits" list`
+    : prose.length === 0 ? `${path} has no summary above "## Commits"`
+    : null;
+  return { path, summary: prose.join("\n"), commits, error };
+}
+
+// Branch files at `head` that the range touches, or that list a fixup's target.
+function filesAtHead(cwd, base, head, touched) {
+  const changed = git(cwd, ["diff", "--name-only", base, head, "--", CHANGELOG_DIR]).split("\n");
+  return [...new Set([...changed, ...touched])]
+    .filter((p) => BRANCH_FILE.test(p))
+    .map((p) => [p, git(cwd, ["show", `${head}:${p}`], { allowFail: true })])
+    .filter(([, text]) => text !== null)
+    .map(([p, text]) => parseFile(p, text));
 }
 
 function revertTarget(c) {
@@ -114,25 +165,24 @@ function revertTarget(c) {
   return sha || subject ? { sha, subject } : null;
 }
 
-function checkCommit(cwd, c) {
-  const file = `${CHANGELOG_DIR}/${c.date}.md`;
+function checkCommit(cwd, c, added, files) {
   const subject = stripPrefixes(c.subject);
-  const added = addedLines(cwd, c, file);
-  if (added.length === 0) return `no entry: ${file} not changed (author date ${c.date})`;
-  const at = added.findIndex((l) => /^##\s/.test(l) && l.replace(/^##\s+/, "").trim() === subject);
-  if (at === -1) return `no "## ${subject}" heading added to ${file}`;
-  const body = [];
-  for (const l of added.slice(at + 1)) {
-    if (/^#{1,6}\s/.test(l)) break;
-    if (l.trim()) body.push(l.trim());
+  const bullet = `- ${subject}`;
+  if (!added.lines.includes(bullet) && !added.fixupTargetListed) {
+    return `does not add "${bullet}" to a ${CHANGELOG_DIR}/YYYY-MM-DD-<branch>.md file`;
   }
-  if (body.length === 0) return `entry "## ${subject}" in ${file} has no body line`;
+  const listing = files.filter((f) => f.commits.includes(subject));
+  if (listing.length === 0) return `"${bullet}" is not under "## Commits" in any branch file at the end of the range`;
+  const file = listing.find((f) => !f.error) ?? listing[0];
+  if (file.error) return file.error;
   const target = revertTarget({ ...c, subject });
   if (target) {
-    const text = body.join("\n");
+    // Prefer the reverted commit's real subject to what this subject claims it is.
+    if (target.sha) target.subject = git(cwd, ["show", "-s", "--format=%s", target.sha], { allowFail: true })?.trim() || target.subject;
+    const text = `${subject}\n${file.summary}`;
     const namesSha = target.sha && (text.match(/\b[0-9a-f]{7,40}\b/g) ?? []).some((h) => target.sha.startsWith(h));
     const namesSubject = target.subject && text.includes(target.subject);
-    if (!namesSha && !namesSubject) return `revert entry in ${file} does not say what it reverts (SHA or subject)`;
+    if (!namesSha && !namesSubject) return `${file.path} does not say what this revert undoes (SHA or subject)`;
   }
   return null;
 }
@@ -160,14 +210,26 @@ export function checkRange(range, { cwd = process.cwd(), log = console.log } = {
   }
   const boundary = boundaryOf(cwd, head || "HEAD");
   const errors = [];
+  const inScope = [];
   for (const c of commits) {
-    const short = c.sha.slice(0, 12);
     const why = exemption(c, cwd, boundary);
-    if (why) {
-      log(`skip ${short} ${c.subject} (${why})`);
-      continue;
+    if (why) log(`skip ${c.sha.slice(0, 12)} ${c.subject} (${why})`);
+    else {
+      const added = addedLines(cwd, c);
+      const subject = stripPrefixes(c.subject);
+      if (subject !== c.subject.trim()) {
+        const listing = filesListing(cwd, c.sha, `- ${subject}`);
+        added.fixupTargetListed = listing.length > 0;
+        for (const p of listing) added.paths.add(p);
+      }
+      inScope.push({ c, added });
     }
-    const err = checkCommit(cwd, c);
+  }
+  const touched = inScope.flatMap(({ added }) => [...added.paths]);
+  const files = filesAtHead(cwd, base || "HEAD", head || "HEAD", touched);
+  for (const { c, added } of inScope) {
+    const short = c.sha.slice(0, 12);
+    const err = checkCommit(cwd, c, added, files);
     if (err) errors.push(`${short} ${c.subject}: ${err}`);
     else log(`ok   ${short} ${c.subject}`);
   }

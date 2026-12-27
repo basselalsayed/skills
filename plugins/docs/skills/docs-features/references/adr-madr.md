@@ -18,7 +18,7 @@ Chosen option: "...", because ...
 ### Consequences               (good / bad)
 ### Confirmation               (required when accepted: the check, test, lint or review that fails if violated)
 ## Pros and Cons of the Options (optional)
-## More Information            (feature IDs, design docs, task IDs, supersession, source plan section)
+## More Information            (feature IDs, technical designs, task IDs, supersession, source plan section)
 ```
 
 ## Rules
@@ -27,8 +27,8 @@ Chosen option: "...", because ...
   number. Never reuse or renumber an existing file.
 - **Significant decisions only.** Write an ADR when the decision is hard to
   reverse, surprising without its context, and the result of a real trade-off
-  between alternatives. If any of the three is missing, it belongs in a design
-  doc or nowhere. A rejected idea that someone is likely to propose again also
+  between alternatives. If any of the three is missing, it belongs in a
+  technical design or nowhere. A rejected idea that someone is likely to propose again also
   qualifies, with `status: rejected`.
 - **Extracting from existing docs.** List candidates from plans, specs and
   rejected todos, and keep those that pass the test above. One the code has since
@@ -58,5 +58,4 @@ Chosen option: "...", because ...
   contains spaces as a link (`[Editor](../../Assets/Editor%20Resources/)`), which
   the link check covers; in backticks it reads as a command. Reviewers read
   the index first and open an ADR only when a change seems to contradict it.
-  Indexes without these two columns still pass the check; add both, for every
-  row, when next editing one.
+  Both columns are required, and filled in for every ADR.
