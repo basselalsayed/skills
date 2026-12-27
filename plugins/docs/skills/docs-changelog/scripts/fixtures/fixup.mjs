@@ -16,6 +16,16 @@ export const cases = [
     },
   },
   {
+    name: "range of only fixup! commits passes when the target is listed before it",
+    expect: "pass",
+    build(repo) {
+      repo.activate();
+      const base = repo.change("feat: widget");
+      fix(repo, "fixup! feat: widget");
+      return `${base}..HEAD`;
+    },
+  },
+  {
     name: "fixup! passes with git config that decorates output",
     expect: "pass",
     build(repo) {

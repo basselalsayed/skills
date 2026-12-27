@@ -116,12 +116,14 @@ function addedLines(cwd, c) {
   return { lines, paths };
 }
 
-// True when a branch file in the tree of `rev` already has the exact line.
-function listedAt(cwd, rev, bullet) {
-  // Config such as grep.lineNumber or color.ui would change the output.
-  const plain = ["-c", "grep.lineNumber=false", "-c", "grep.column=false", "grep", "--no-color", "-h", "-F", "-e", bullet];
-  const out = git(cwd, [...plain, rev, "--", `${CHANGELOG_DIR}/[0-9][0-9][0-9][0-9]-*.md`], { allowFail: true }) ?? "";
-  return out.split("\n").some((l) => l.trimEnd() === bullet);
+// Branch files in the tree of `rev` that have the exact line `bullet`.
+function filesListing(cwd, rev, bullet) {
+  const out = git(cwd, ["grep", "--no-color", "-l", "-F", "-e", bullet, rev, "--", CHANGELOG_DIR], { allowFail: true }) ?? "";
+  return out
+    .split("\n")
+    .map((l) => l.slice(rev.length + 1))
+    .filter((p) => BRANCH_FILE.test(p))
+    .filter((p) => git(cwd, ["show", `${rev}:${p}`]).split(/\r?\n/).some((l) => l.trimEnd() === bullet));
 }
 
 function parseFile(path, text) {
@@ -146,7 +148,7 @@ function parseFile(path, text) {
   return { path, summary: prose.join("\n"), commits, error };
 }
 
-// Branch files at `head` that the range touches.
+// Branch files at `head` that the range touches, or that list a fixup's target.
 function filesAtHead(cwd, base, head, touched) {
   const changed = git(cwd, ["diff", "--name-only", base, head, "--", CHANGELOG_DIR]).split("\n");
   return [...new Set([...changed, ...touched])]
@@ -166,8 +168,7 @@ function revertTarget(c) {
 function checkCommit(cwd, c, added, files) {
   const subject = stripPrefixes(c.subject);
   const bullet = `- ${subject}`;
-  const isFixup = subject !== c.subject.trim();
-  if (!added.lines.includes(bullet) && !(isFixup && listedAt(cwd, c.sha, bullet))) {
+  if (!added.lines.includes(bullet) && !added.fixupTargetListed) {
     return `does not add "${bullet}" to a ${CHANGELOG_DIR}/YYYY-MM-DD-<branch>.md file`;
   }
   const listing = files.filter((f) => f.commits.includes(subject));
@@ -213,7 +214,16 @@ export function checkRange(range, { cwd = process.cwd(), log = console.log } = {
   for (const c of commits) {
     const why = exemption(c, cwd, boundary);
     if (why) log(`skip ${c.sha.slice(0, 12)} ${c.subject} (${why})`);
-    else inScope.push({ c, added: addedLines(cwd, c) });
+    else {
+      const added = addedLines(cwd, c);
+      const subject = stripPrefixes(c.subject);
+      if (subject !== c.subject.trim()) {
+        const listing = filesListing(cwd, c.sha, `- ${subject}`);
+        added.fixupTargetListed = listing.length > 0;
+        for (const p of listing) added.paths.add(p);
+      }
+      inScope.push({ c, added });
+    }
   }
   const touched = inScope.flatMap(({ added }) => [...added.paths]);
   const files = filesAtHead(cwd, base || "HEAD", head || "HEAD", touched);
