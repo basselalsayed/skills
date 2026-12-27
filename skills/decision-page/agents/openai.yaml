@@ -1,0 +1,5 @@
+interface:
+  display_name: "Decision page"
+  short_description: "Put several decisions to the human on one page of options, with a recommendation each"
+policy:
+  allow_implicit_invocation: true

@@ -72,6 +72,7 @@ The `skills/<name>/SKILL.md` layout is shared by Claude Code, Codex, and
 | Skill | What it does |
 | --- | --- |
 | `backend-architect` | Enforces clean architecture for async Python backends — HTTP/Celery/CLI entrypoints, Dishka DI, atomic use cases, workflows, JWT auth, repositories, Unit of Work, i18n, and tests. |
+| `decision-page` | Puts several pending decisions to the human on one self-contained HTML page of side-by-side options (real screenshots or sketches), with a recommendation and note per card and a Copy answers button, instead of serial chat questions. |
 | `example-skill` | Template + authoring reference for creating new skills in this repo. |
 | `frontend-developer` | Enforces FSD, NativeWind, generated API, i18n, typed state, utility, and persistence patterns for React Native frontends. |
 | `rebase` | Safely analyzes branch histories, chooses rebase or merge, protects the starting state, handles conflicts, and verifies the integration. |
