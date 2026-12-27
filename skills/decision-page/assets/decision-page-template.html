@@ -154,7 +154,8 @@ const DECIDED=[                                   // settled in chat or from the
 // .fb feedback strip, .banner warning, .sel fake select, .chain/.c steps, .tl timeline (i.f done, i.cur current),
 // .sl slider row, table.g grid, .bars chart (i.hi accent bar), .ck checklist (span.y ticked), .dia/.box/.two diagram.
 const ph=t=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#b9d9e4"/><text x="150" y="105" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#06222e">${t}</text></svg>`);
-const shot=(src,cap,alt)=>`<figure><img src="${src}" alt="${alt}"><figcaption>${cap}</figcaption></figure>`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shot=(src,cap,alt)=>`<figure><img src="${src}" alt="${esc(alt)}"><figcaption>${cap}</figcaption></figure>`;
 const shots=(...f)=>`<div class="shots">${f.join('')}</div>`;   // replace ph(...) with a real data-URI screenshot
 const Q=[
 {id:'q1',tag:'Example',title:'Free text or a pick list?',ctx:'One or two lines of context: what the end user is doing at this point.',opts:[
@@ -167,12 +168,12 @@ const Q=[
 <div class="r"><span class="t">x = 3</span><span class="tg bad">✗</span></div>`}]}
 ];
 Q.push({id:'q2',tag:'Example',title:'A built option shown by screenshots',ctx:'Both options exist, so the page shows them as they are. This is your taste, so there is no recommendation: nothing read favours either.',opts:[
- {k:'A',name:'Compact',why:'Denser, with less room for each item.',mock:shots(shot(ph('Compact, list'),'List','Screenshot of the compact list'),shot(ph('Compact, detail'),'Detail','Screenshot of the compact detail view'))},
+ {k:'A',name:'Compact',why:'Denser, with less room for each item.',mock:shots(shot(ph('Compact, list'),'List','Screenshot of the "Compact" list'),shot(ph('Compact, detail'),'Detail','Screenshot of the compact detail view'))},
  {k:'B',name:'Roomy',why:'Looser, with larger touch targets. Shown from a hand-edited scratch copy with the density rule removed, not a built state.',mock:shots(shot(ph('Roomy, list'),'List','Screenshot of the roomy list'))}]});   // delete this example
 Q.push({id:'q3',tag:'Example',title:'A decided card',decided:'A',ctx:'Settled from the sources. Shown read-only so the page holds the whole picture.',opts:[
  {k:'A',name:'What the source says',why:'Cite the source here.',mock:`<div class="fb">Source: docs/rubric.md, rule 4</div>`},
  {k:'B',name:'The alternative',why:'Why it lost.',mock:`<div class="fb">Not used.</div>`}]});   // delete this example
-// Optional waiting block: decisions that cannot be answered yet because other work is in progress. Shown apart from the cards, left out of the copied answers. Leave WAITING empty to drop it.
+// Optional waiting block: decisions that cannot be answered yet because other work is in progress. Shown apart from the cards, left out of the copied answers. To drop it, set const WAITING=null (or items:[]).
 const WAITING={title:'Waiting on other work',note:'Not asked yet',ctx:'These need work that is still in progress. They will come on a later page.',items:['A decision that depends on a build that has not finished.']};
 // Optional map card: many small parallel choices, one segmented control per row, for small second choices hanging off a card. Leave MAP empty to drop it.
 const MAP_TITLE='Type per section', MAP_CTX='Defaults are pre-filled. Change any you disagree with.';
@@ -191,7 +192,6 @@ const pick=q=>q.decided||S[q.id];   // decided cards are read-only and always ex
 if(!S.map)S.map={};
 MAP.forEach(([n,,d])=>{if(!S.map[n])S.map[n]=d});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MID='qmap',MN=Q.length+1;
 
 const qs=document.getElementById('qs');
@@ -212,7 +212,7 @@ qs.innerHTML=Q.map((q,i)=>`<section class="q" id="${q.id}" aria-labelledby="${q.
 </section>`:'');
 
 const wt=document.getElementById('waiting');
-if(WAITING&&WAITING.items.length){wt.hidden=false;wt.innerHTML=`<div class="wrap"><div class="wait"><div class="qh"><span class="step">Waiting</span><h2>${WAITING.title}</h2><span class="tg wn">${WAITING.note}</span></div><p class="ctx">${WAITING.ctx}</p><ul>${WAITING.items.map(i=>`<li>${i}</li>`).join('')}</ul></div></div>`}else wt.remove();
+if(WAITING&&WAITING.items&&WAITING.items.length){wt.hidden=false;wt.innerHTML=`<div class="wrap"><div class="wait"><div class="qh"><span class="step">Waiting</span><h2>${WAITING.title}</h2><span class="tg wn">${WAITING.note}</span></div><p class="ctx">${WAITING.ctx}</p><ul>${WAITING.items.map(i=>`<li>${i}</li>`).join('')}</ul></div></div>`}else wt.remove();
 
 const jump=document.getElementById('jump');
 const ALL=[...Q.map((q,i)=>[q.id,`${i+1}. ${q.tag}`]),...(MAP.length?[[MID,`${MN}. ${MAP_TITLE}`]]:[])];
