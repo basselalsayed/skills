@@ -28,29 +28,47 @@ approved they are converted into these docs and stop being the record.
 ## First use (run before the task)
 
 1. Collect guidance-file candidates at the repo root: `AGENTS.md`, `CLAUDE.md`
-   (and `.claude/CLAUDE.md`), plus any other agent file the user names (for
+   and `.claude/CLAUDE.md`, plus any other agent file the user names (for
    example `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`).
-   Resolve symlinks; files that resolve to the same file count as one target.
-   Always edit the resolved target; never replace a symlink with a file.
+   Files joined by a symlink or an import (`@AGENTS.md`) count as one target:
+   the file that holds the text. Separate files are separate targets even when
+   their text is identical. Always edit the resolved target; never replace a
+   symlink with a file.
 2. If the marker `<!-- docs-features -->` is present in **any** standard candidate
-   (`AGENTS.md`, `CLAUDE.md`, `.claude/CLAUDE.md`), continue with the task.
-   Ask nothing.
-3. Otherwise ask once per skill per session, as a **multi-select** question:
-   "Which agent guidance files should get the `docs-features` pointer?" Options:
-   `AGENTS.md`, `CLAUDE.md`, `Others`, `Not now`. Say in each option's
-   description whether the file exists, will be created, or is an alias of
-   another candidate (e.g. "also `.claude/CLAUDE.md`"). `Others` means the
-   user names the paths in free text. Use `AskUserQuestion` with
-   `multiSelect: true` when the host provides it; otherwise ask in one plain
-   sentence listing the same choices and wait. Selecting *Not now* together
-   with files means *Not now*.
+   (`AGENTS.md`, `CLAUDE.md`, `.claude/CLAUDE.md`), continue with the task and
+   ask nothing. If another existing standard candidate neither has the marker
+   nor is joined to one that does, say so in one line: agents that read
+   only that file miss these rules, and an import fixes it.
+3. Otherwise ask once per skill per session: "Where should the `docs-features`
+   pointer go?" Use `AskUserQuestion` when the host provides it; otherwise ask
+   in one plain sentence listing the same choices and wait. Offer the choices
+   for what exists, first one recommended, plus `Others` (the user names paths
+   in free text) and `Not now`:
+
+   | Standard candidates | Choices |
+   | --- | --- |
+   | None | Create `AGENTS.md` |
+   | One target | That file |
+   | `CLAUDE.md` and a separate `.claude/CLAUDE.md`, no `AGENTS.md` | `CLAUDE.md` · `.claude/CLAUDE.md` (Claude Code reads both) |
+   | `AGENTS.md` and a separate `CLAUDE.md` or `.claude/CLAUDE.md` | `AGENTS.md`, imported by the Claude file · Both files |
+
+   Never create a Claude file with its own rules beside a lone `AGENTS.md`: by
+   default Claude Code
+   reads `AGENTS.md` only when the project has no `CLAUDE.md`,
+   `.claude/CLAUDE.md` or `CLAUDE.local.md`
+   ([docs](https://code.claude.com/docs/en/memory#agents-md)). If a
+   `CLAUDE.local.md` exists, or the project must support Claude Code before
+   2.1.277, offer a `CLAUDE.md` that contains only `@AGENTS.md`.
 4. On insert, for every selected target: follow
    [references/agents-md-section.md](references/agents-md-section.md). In the
    resolved target file (created if it does not exist), create the
    `<!-- docs-skills:start -->`…`<!-- docs-skills:end -->` section if absent,
    then add this skill's marker and rows inside it. Never insert twice into
-   one file. If a selected file is an identical copy of an unselected
-   candidate, say so and insert into both so they stay identical.
+   one file. For the import choice, insert into `AGENTS.md` and add an
+   `@AGENTS.md` line to `CLAUDE.md` (`@../AGENTS.md` from `.claude/CLAUDE.md`),
+   outside any code block. The import loads all of `AGENTS.md`, so list any
+   text the two files repeat or contradict, and change it only if the user
+   agrees.
 5. On *Not now*: leave every guidance file untouched, say so once and
    continue; ask again only in a new session. Users who never want it add the
    marker by hand.
