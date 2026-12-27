@@ -5,5 +5,8 @@ docs. Start from [template.md](template.md). Numbers come from the next free
 number in this directory and are never reused. A changed decision amends or
 supersedes its ADR rather than duplicating it.
 
-| ADR | Title | Status | Date |
-| --- | --- | --- | --- |
+`Decision` states what was decided in one sentence that makes sense without
+opening the ADR. `Applies to` names the paths or areas it constrains.
+
+| ADR | Title | Decision | Applies to | Status | Date |
+| --- | --- | --- | --- | --- | --- |

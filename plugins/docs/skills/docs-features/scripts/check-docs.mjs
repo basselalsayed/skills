@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // Consistency check for a docs/ tree laid out by the docs-* skills.
 //
-// Usage:  node check-docs.mjs [<root>]      (root defaults to the cwd)
+// Usage:  node check-docs.mjs [<root>] [--only adr]   (root defaults to the cwd)
 //         node check-docs.mjs --self-test
+//
+// `--only adr` is for projects that adopt just docs/adr/: it runs the ADR checks,
+// plus the link and forbidden-reference checks on the files in docs/adr/.
 //
 // Checks (each failure prints `file:line: message`):
 //   - markdown links under docs/ resolve, including #anchors (GitHub slugs)
@@ -14,7 +17,8 @@
 //     `##### Scenario:` (optional in Phase 2/3 feature docs)
 //   - docs/adr/NNNN-*.md <-> docs/adr/README.md index (status and date match),
 //     MADR frontmatter (status, date, decision-makers) and headings, and
-//     `### Confirmation` when accepted
+//     `### Confirmation` when accepted; index `Decision` and `Applies to` cells
+//     are filled when the index has those columns
 //   - no `.omc/` or `archive/ralplan` references under docs/ or in
 //     AGENTS.md, CLAUDE.md, .claude/CLAUDE.md
 //   - every todo is linked from somewhere other than docs/todos/README.md
@@ -176,8 +180,9 @@ function walk(dir, out = []) {
   return out;
 }
 
-export function checkDocs(rootArg) {
+export function checkDocs(rootArg, { only } = {}) {
   cache.clear();
+  const adrOnly = only === "adr";
   const root = resolve(rootArg);
   const errors = [];
   const rel = (abs) => relative(root, abs).split(sep).join("/");
@@ -187,9 +192,13 @@ export function checkDocs(rootArg) {
     errors.push(`docs:1: no docs/ directory under ${root}`);
     return errors;
   }
-  const files = walk(docsDir);
+  if (adrOnly && !existsSync(join(docsDir, "adr"))) {
+    errors.push(`docs/adr:1: no docs/adr/ directory under ${root}`);
+    return errors;
+  }
+  const files = walk(adrOnly ? join(docsDir, "adr") : docsDir);
   const mdFiles = files.filter((f) => f.endsWith(".md"));
-  const guidance = GUIDANCE_FILES.map((f) => join(root, f)).filter((f) => existsSync(f));
+  const guidance = adrOnly ? [] : GUIDANCE_FILES.map((f) => join(root, f)).filter((f) => existsSync(f));
   const inDir = (abs, d) => dirname(abs) === join(docsDir, d);
 
   // Forbidden references.
@@ -288,7 +297,7 @@ export function checkDocs(rootArg) {
   // Registry.
   const registryAbs = join(docsDir, "features", "README.md");
   const registered = new Set();
-  if (existsSync(registryAbs)) {
+  if (!adrOnly && existsSync(registryAbs)) {
     const reg = parse(registryAbs);
     const rowIds = new Map();
     const taskRows = new Map();
@@ -349,12 +358,13 @@ export function checkDocs(rootArg) {
   // ADRs.
   const adrFiles = mdFiles.filter((f) => inDir(f, "adr") && /^\d{4}-.+\.md$/.test(basename(f)));
   const adrIndexAbs = join(docsDir, "adr", "README.md");
-  const indexRows = new Map(); // abs -> { line, status, date }
+  const indexRows = new Map(); // abs -> { line, status, date, blank }
   if (existsSync(adrIndexAbs)) {
     const idx = parse(adrIndexAbs);
     for (const t of idx.tables) {
       const col = (name) => t.header.findIndex((c) => cleanCell(c).toLowerCase() === name);
       const [sCol, dCol] = [col("status"), col("date")];
+      const filled = ["decision", "applies to"].map((name) => [name, col(name)]).filter(([, i]) => i !== -1);
       for (const row of t.rows) {
         for (const m of row.raw.matchAll(/\]\(\s*<?([^)\s>#]+)/g)) {
           const p = resolve(dirname(adrIndexAbs), m[1]);
@@ -363,6 +373,7 @@ export function checkDocs(rootArg) {
             line: row.line,
             status: sCol === -1 ? null : cleanCell(row.cells[sCol] ?? ""),
             date: dCol === -1 ? null : cleanCell(row.cells[dCol] ?? ""),
+            blank: filled.filter(([, i]) => !cleanCell(row.cells[i] ?? "")).map(([name]) => name),
           });
         }
       }
@@ -398,6 +409,7 @@ export function checkDocs(rootArg) {
     }
     const entry = indexRows.get(abs);
     if (existsSync(adrIndexAbs) && !entry) err(abs, 1, `not listed in docs/adr/README.md`);
+    for (const name of entry?.blank ?? []) err(adrIndexAbs, entry.line, `ADR-${num}: empty "${name}" cell`);
     if (entry && fm) {
       if (entry.status != null && entry.status.toLowerCase() !== (fm.status ?? "").toLowerCase()) {
         err(adrIndexAbs, entry.line, `status "${entry.status}" != "${fm.status}" in ${rel(abs)}`);
@@ -414,7 +426,7 @@ export function checkDocs(rootArg) {
 
   // Migration ledger.
   const ledgerAbs = join(root, LEDGER);
-  if (existsSync(ledgerAbs)) {
+  if (!adrOnly && existsSync(ledgerAbs)) {
     const doc = parse(ledgerAbs);
     for (const t of doc.tables.filter((t) => /^source/i.test(cleanCell(t.header[0] ?? "")))) {
       const names = t.header.map(cleanCell);
@@ -480,7 +492,8 @@ function pluginCacheHint() {
 }
 
 // Self-test: fixtures/good must pass; each case in fixtures/negative.mjs mutates a
-// copy of it and must produce an error matching `match`.
+// copy of it and must produce an error matching `match`, or none when `match` is null.
+// A case may set `only` to run a partial check.
 async function selfTest() {
   const fixtures = join(SCRIPT_DIR, "fixtures");
   const good = join(fixtures, "good");
@@ -499,10 +512,10 @@ async function selfTest() {
     try {
       cpSync(good, dir, { recursive: true });
       tc.apply(mutator(dir));
-      const errs = checkDocs(dir);
-      verdict = errs.some((e) => tc.match.test(e))
-        ? null
-        : `expected an error matching ${tc.match}, got: ${errs.length ? errs.join(" | ") : "no errors"}`;
+      const errs = checkDocs(dir, { only: tc.only });
+      const got = errs.length ? errs.join(" | ") : "no errors";
+      if (tc.match === null) verdict = errs.length ? `expected pass, got: ${got}` : null;
+      else verdict = errs.some((e) => tc.match.test(e)) ? null : `expected an error matching ${tc.match}, got: ${got}`;
     } catch (e) {
       verdict = `threw: ${e.message}`;
     } finally {
@@ -512,7 +525,7 @@ async function selfTest() {
       failed++;
       console.log(`FAIL ${tc.name}: ${verdict}`);
     } else {
-      console.log(`ok   ${tc.name} (fail)`);
+      console.log(`ok   ${tc.name} (${tc.match === null ? "pass" : "fail"})`);
     }
   }
   const total = cases.length + 1;
@@ -524,11 +537,14 @@ async function main() {
   const args = process.argv.slice(2);
   if (args.includes("--self-test")) process.exit((await selfTest()) ? 0 : 1);
   pluginCacheHint();
-  if (args.length > 1 || args.some((a) => a.startsWith("-"))) {
-    console.error("usage: check-docs.mjs [<root>] | --self-test");
+  let only;
+  const at = args.indexOf("--only");
+  if (at !== -1) [, only] = args.splice(at, 2);
+  if ((at !== -1 && only !== "adr") || args.length > 1 || args.some((a) => a.startsWith("-"))) {
+    console.error("usage: check-docs.mjs [<root>] [--only adr] | --self-test");
     process.exit(2);
   }
-  const errors = checkDocs(args[0] ?? process.cwd());
+  const errors = checkDocs(args[0] ?? process.cwd(), { only });
   for (const e of errors) console.error(e);
   if (errors.length) {
     console.error(`\ncheck-docs: ${errors.length} problem(s)`);

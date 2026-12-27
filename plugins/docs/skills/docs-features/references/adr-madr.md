@@ -1,7 +1,7 @@
 # ADRs (MADR 4.0)
 
 `docs/adr/NNNN-title-with-dashes.md`, indexed in `docs/adr/README.md`
-(number, title, status, date). Copy `docs/adr/template.md` to start.
+(number, title, decision, applies to, status, date). Copy `docs/adr/template.md` to start.
 
 ```markdown
 ---
@@ -25,11 +25,15 @@ Chosen option: "...", because ...
 
 - **Numbers** are assigned at write time from `ls docs/adr`: the next free
   number. Never reuse or renumber an existing file.
-- **Significant decisions only.** Routine choices live in design docs. Not one
-  ADR per choice.
+- **Significant decisions only.** Write an ADR when the decision is hard to
+  reverse, surprising without its context, and the result of a real trade-off
+  between alternatives. If any of the three is missing, it belongs in a design
+  doc or nowhere. A rejected idea that someone is likely to propose again also
+  qualifies, with `status: rejected`.
 - **Amend or supersede, never duplicate.** A change to an existing decision
   edits that ADR (amendment noted under More Information) or adds a new ADR
-  and sets the old one to `superseded by ADR-NNNN`.
+  and sets the old one to `superseded by ADR-NNNN`. Keep the old file: what was
+  tried and dropped, and why, is what stops it being proposed again.
 - **Accepted needs Confirmation**: name the check that fails if the decision
   is violated (a lint, xtask, test or review step).
 - **Reformatting an existing ADR** into MADR keeps its content verbatim under
@@ -38,3 +42,9 @@ Chosen option: "...", because ...
   verbatim under Confirmation). Task-ID references stay.
 - Optional sections stay optional; omit rather than pad.
 - The index lists every ADR file with the same status as its frontmatter.
+- **The index stands alone.** `Decision` is one sentence stating the outcome as a
+  constraint ("Rate limits are enforced at the HTTP boundary, never in use
+  cases"), and `Applies to` names the paths or areas it covers. Reviewers read
+  the index first and open an ADR only when a change seems to contradict it.
+  Indexes without these two columns still pass the check; add both, for every
+  row, when next editing one.
