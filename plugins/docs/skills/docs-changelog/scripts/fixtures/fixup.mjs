@@ -16,6 +16,18 @@ export const cases = [
     },
   },
   {
+    name: "fixup! passes with git config that decorates output",
+    expect: "pass",
+    build(repo) {
+      const base = repo.activate();
+      repo.git("config", "grep.lineNumber", "true");
+      repo.git("config", "color.ui", "always");
+      repo.change("feat: widget");
+      fix(repo, "fixup! feat: widget");
+      return `${base}..HEAD`;
+    },
+  },
+  {
     name: "squash! fixup! chain of a listed commit passes",
     expect: "pass",
     build(repo) {

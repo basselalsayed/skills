@@ -177,6 +177,14 @@ export const cases = [
     apply: (m) => m.replace("docs/technical-design/backend.md", "Status: accepted", "Status: proposed"),
   },
   {
+    name: "technical design linked outside the index table",
+    match: /technical-design\/backend\.md:1: needs a table row/,
+    apply: (m) => {
+      m.replace("docs/technical-design/README.md", "| [backend.md](backend.md) | Outbox | F-001 | accepted |\n", "");
+      m.append("docs/technical-design/README.md", "\nSee [backend](backend.md).\n");
+    },
+  },
+  {
     name: "runbook not listed in its folder's README",
     match: /docs\/runbooks\/rollback\.md:1: not listed in docs\/runbooks\/README\.md/,
     apply: (m) => m.write("docs/runbooks/rollback.md", "# Rollback\n"),

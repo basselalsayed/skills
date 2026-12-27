@@ -443,7 +443,7 @@ export function checkDocs(rootArg) {
       }
     }
   }
-  for (const abs of mdFiles.filter((f) => inDir(f, "technical-design") && f !== designIndexAbs)) {
+  for (const abs of mdFiles.filter((f) => f.startsWith(designDir + sep) && f !== designIndexAbs)) {
     const fields = bulletFields(parse(abs), "Status");
     const status = cleanCell(fields?.status ?? "");
     if (!DESIGN_STATUS.test(status)) {
@@ -451,7 +451,9 @@ export function checkDocs(rootArg) {
       continue;
     }
     const row = designRows.get(abs);
-    if (row && row.status.toLowerCase() !== status.toLowerCase()) {
+    if (!row && linkedFrom.get(abs)?.has(designIndexAbs)) {
+      err(abs, 1, `needs a table row in docs/technical-design/README.md with an inline link in the first cell`);
+    } else if (row && row.status.toLowerCase() !== status.toLowerCase()) {
       err(designIndexAbs, row.line, `status "${row.status}" != "${status}" in ${rel(abs)}`);
     }
   }
@@ -470,7 +472,7 @@ export function checkDocs(rootArg) {
     const map = parse(mapAbs);
     const mapped = new Set([
       ...map.links.map(({ target }) => resolveLink(mapAbs, target)?.abs).filter(Boolean),
-      ...map.lines.flatMap((l, i) => (map.code[i] ? [] : [...l.matchAll(/`([^`\s]+)`/g)].map((m) => join(docsDir, m[1])))),
+      ...map.lines.flatMap((l, i) => (map.code[i] ? [] : [...l.matchAll(/`([^`\s]+)`/g)].map((m) => join(docsDir, m[1].replace(/^docs\//, ""))))),
     ].map((abs) => relative(docsDir, abs).split(sep)[0]));
     for (const top of new Set(files.map((f) => relative(docsDir, f).split(sep)[0]))) {
       if (top !== "README.md" && !mapped.has(top)) err(join(docsDir, top), 1, `not in the map in docs/README.md; move it to the folder for its kind, or add it to the map`);

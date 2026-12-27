@@ -51,5 +51,8 @@ Update the vendored `docs-*` skills in the same PR, since CI runs their checks.
    docs and the `Plan tasks` column are optional.
 5. Move the changelog to one file per branch: see "Moving from day-files" in the
    `docs-changelog` skill.
-6. Replace the blocks inside `<!-- docs-skills:start -->` in the guidance file
+6. Every file in `docs/migration/` needs the four-column table in
+   [precedence-and-ledger.md](precedence-and-ledger.md). Convert ledgers that
+   differ; ask before deleting a closed one.
+7. Replace the blocks inside `<!-- docs-skills:start -->` in the guidance file
    with the current ones ([agents-md-section.md](agents-md-section.md)).

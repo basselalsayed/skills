@@ -123,6 +123,17 @@ export const cases = [
     },
   },
   {
+    name: "very long commit message passes",
+    expect: "pass",
+    build(repo) {
+      const base = repo.activate();
+      repo.change("feat: verbose");
+      repo.write("message.txt", `feat: verbose\n\n${"long line\n".repeat(130000)}`);
+      repo.git("-c", "user.name=Dev", "-c", "user.email=dev@example.com", "commit", "-q", "--amend", "-F", "message.txt");
+      return `${base}..HEAD`;
+    },
+  },
+  {
     name: "empty range passes",
     expect: "pass",
     build(repo) {

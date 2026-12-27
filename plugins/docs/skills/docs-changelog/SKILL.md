@@ -134,8 +134,9 @@ Projects that used one `DD-MM-YYYY.md` file per day switch like this:
    one commit.
 3. In the next commit, record the first one's SHA as the activation boundary.
    Branches started before it only need to merge the updated `main`; their
-   commits are then exempt. If the project squash-merges PRs,
-   record the squash commit's SHA after merging instead.
+   commits are then exempt. Squash and rebase merges replace that SHA, so in
+   those projects record the new one from `main` right after merging. Until it
+   resolves, the checker warns and also checks the older branches.
 4. Remove a `merge=union` rule for the day-files from `.gitattributes`.
 
 ## Checker

@@ -9,8 +9,8 @@
 // `## Commits` list. Each in-scope commit adds a `- <subject>` line to such a
 // file in its own diff. At the head of the range that line is under `## Commits`
 // in a file that has a title and a summary. A `fixup!`/`squash!`/`amend!` commit
-// needs no line of its own when its target is already listed. The file with a
-// revert names the reverted commit (SHA prefix or subject).
+// needs no line of its own when its target is already listed. A revert's
+// subject or the summary names the reverted commit (SHA prefix or subject).
 //
 // Exempt: merge commits, GitHub squash-merges (committer noreply@github.com,
 // subject ending `(#N)`), commits authored by renovate[bot], and commits
@@ -35,7 +35,7 @@ const SKILL_NAME = basename(dirname(SCRIPT_DIR));
 
 function git(cwd, args, { allowFail = false } = {}) {
   try {
-    return execFileSync("git", ["-c", "log.showSignature=false", "-c", "core.quotepath=off", ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    return execFileSync("git", ["-c", "log.showSignature=false", "-c", "core.quotepath=off", ...args], { cwd, encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"] });
   } catch (err) {
     if (allowFail) return null;
     throw new Error(`git ${args.join(" ")}: ${(err.stderr || err.message).trim()}`);
@@ -118,11 +118,10 @@ function addedLines(cwd, c) {
 
 // True when a branch file in the tree of `rev` already has the exact line.
 function listedAt(cwd, rev, bullet) {
-  const out = git(cwd, ["grep", "-F", "-e", bullet, rev, "--", CHANGELOG_DIR], { allowFail: true }) ?? "";
-  return out.split("\n").some((l) => {
-    const m = l.slice(rev.length + 1).match(/^([^:]+):(.*)$/);
-    return m && BRANCH_FILE.test(m[1]) && m[2].trimEnd() === bullet;
-  });
+  // Config such as grep.lineNumber or color.ui would change the output.
+  const plain = ["-c", "grep.lineNumber=false", "-c", "grep.column=false", "grep", "--no-color", "-h", "-F", "-e", bullet];
+  const out = git(cwd, [...plain, rev, "--", `${CHANGELOG_DIR}/[0-9][0-9][0-9][0-9]-*.md`], { allowFail: true }) ?? "";
+  return out.split("\n").some((l) => l.trimEnd() === bullet);
 }
 
 function parseFile(path, text) {
@@ -144,7 +143,7 @@ function parseFile(path, text) {
     : list === -1 ? `${path} has no "## Commits" list`
     : prose.length === 0 ? `${path} has no summary above "## Commits"`
     : null;
-  return { path, text, commits, error };
+  return { path, summary: prose.join("\n"), commits, error };
 }
 
 // Branch files at `head` that the range touches.
@@ -177,8 +176,11 @@ function checkCommit(cwd, c, added, files) {
   if (file.error) return file.error;
   const target = revertTarget({ ...c, subject });
   if (target) {
-    const namesSha = target.sha && (file.text.match(/\b[0-9a-f]{7,40}\b/g) ?? []).some((h) => target.sha.startsWith(h));
-    const namesSubject = target.subject && file.text.replace(bullet, "").includes(target.subject);
+    // Prefer the reverted commit's real subject to what this subject claims it is.
+    if (target.sha) target.subject = git(cwd, ["show", "-s", "--format=%s", target.sha], { allowFail: true })?.trim() || target.subject;
+    const text = `${subject}\n${file.summary}`;
+    const namesSha = target.sha && (text.match(/\b[0-9a-f]{7,40}\b/g) ?? []).some((h) => target.sha.startsWith(h));
+    const namesSubject = target.subject && text.includes(target.subject);
     if (!namesSha && !namesSubject) return `${file.path} does not say what this revert undoes (SHA or subject)`;
   }
   return null;
