@@ -206,6 +206,22 @@ export const cases = [
     apply: (m) => m.write("docs/migration/other.md", "# Notes\n"),
   },
   {
+    name: "ADR index using reference-style links",
+    match: /0001-use-ci-gate\.md:1: needs a table row in docs\/adr\/README\.md/,
+    apply: (m) => {
+      m.replace("docs/adr/README.md", "[0001](0001-use-ci-gate.md)", "[0001][ci]");
+      m.append("docs/adr/README.md", "\n[ci]: 0001-use-ci-gate.md\n");
+    },
+  },
+  {
+    name: "index links with encoded spaces",
+    match: null,
+    apply: (m) => {
+      m.write("docs/technical-design/queue design.md", "# Queue\n- Status: accepted\n");
+      m.append("docs/technical-design/README.md", "| [queue](queue%20design.md) | Queue | F-001 | accepted |\n");
+    },
+  },
+  {
     name: "ADR applies to a linked path with spaces that is missing",
     match: /docs\/adr\/README\.md:\d+: broken link: \.\.\/\.\.\/Assets\/Editor%20Resources\//,
     apply: (m) => m.replace("docs/adr/README.md", "`docs/README.md:1`", "[Editor](../../Assets/Editor%20Resources/)"),
