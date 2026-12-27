@@ -34,6 +34,10 @@ Chosen option: "...", because ...
   edits that ADR (amendment noted under More Information) or adds a new ADR
   and sets the old one to `superseded by ADR-NNNN`. Keep the old file: what was
   tried and dropped, and why, is what stops it being proposed again.
+- **Check the code before accepting.** Confirm that the code follows the
+  decision before setting `accepted`. If it is agreed but not fully
+  implemented, list the exceptions under Confirmation and link the todo that
+  tracks them.
 - **Accepted needs Confirmation**: name the check that fails if the decision
   is violated (a lint, xtask, test or review step).
 - **Reformatting an existing ADR** into MADR keeps its content verbatim under
@@ -44,7 +48,9 @@ Chosen option: "...", because ...
 - The index lists every ADR file with the same status as its frontmatter.
 - **The index stands alone.** `Decision` is one sentence stating the outcome as a
   constraint ("Rate limits are enforced at the HTTP boundary, never in use
-  cases"), and `Applies to` names the paths or areas it covers. Reviewers read
+  cases"), and `Applies to` names the paths or areas it covers. Put paths in
+  backticks, relative to the project root: for accepted ADRs the check fails if
+  one does not exist (a glob is checked up to its first wildcard). Reviewers read
   the index first and open an ADR only when a change seems to contradict it.
   Indexes without these two columns still pass the check; add both, for every
   row, when next editing one.

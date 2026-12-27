@@ -18,7 +18,8 @@
 //   - docs/adr/NNNN-*.md <-> docs/adr/README.md index (status and date match),
 //     MADR frontmatter (status, date, decision-makers) and headings, and
 //     `### Confirmation` when accepted; index `Decision` and `Applies to` cells
-//     are filled when the index has those columns
+//     are filled when the index has those columns, and paths in backticks under
+//     `Applies to` exist for accepted ADRs
 //   - no `.omc/` or `archive/ralplan` references under docs/ or in
 //     AGENTS.md, CLAUDE.md, .claude/CLAUDE.md
 //   - every todo is linked from somewhere other than docs/todos/README.md
@@ -358,12 +359,13 @@ export function checkDocs(rootArg, { only } = {}) {
   // ADRs.
   const adrFiles = mdFiles.filter((f) => inDir(f, "adr") && /^\d{4}-.+\.md$/.test(basename(f)));
   const adrIndexAbs = join(docsDir, "adr", "README.md");
-  const indexRows = new Map(); // abs -> { line, status, date, blank }
+  const indexRows = new Map(); // abs -> { line, status, date, paths, blank }
   if (existsSync(adrIndexAbs)) {
     const idx = parse(adrIndexAbs);
     for (const t of idx.tables) {
       const col = (name) => t.header.findIndex((c) => cleanCell(c).toLowerCase() === name);
       const [sCol, dCol] = [col("status"), col("date")];
+      const aCol = col("applies to");
       const filled = ["decision", "applies to"].map((name) => [name, col(name)]).filter(([, i]) => i !== -1);
       for (const row of t.rows) {
         for (const m of row.raw.matchAll(/\]\(\s*<?([^)\s>#]+)/g)) {
@@ -373,6 +375,7 @@ export function checkDocs(rootArg, { only } = {}) {
             line: row.line,
             status: sCol === -1 ? null : cleanCell(row.cells[sCol] ?? ""),
             date: dCol === -1 ? null : cleanCell(row.cells[dCol] ?? ""),
+            paths: aCol === -1 ? [] : [...(row.cells[aCol] ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()),
             blank: filled.filter(([, i]) => !cleanCell(row.cells[i] ?? "")).map(([name]) => name),
           });
         }
@@ -410,6 +413,14 @@ export function checkDocs(rootArg, { only } = {}) {
     const entry = indexRows.get(abs);
     if (existsSync(adrIndexAbs) && !entry) err(abs, 1, `not listed in docs/adr/README.md`);
     for (const name of entry?.blank ?? []) err(adrIndexAbs, entry.line, `ADR-${num}: empty "${name}" cell`);
+    if (fm?.status?.toLowerCase() === "accepted") {
+      for (const p of entry?.paths ?? []) {
+        // A glob is checked up to the directory before its first wildcard.
+        const wild = p.search(/[*?{[]/);
+        const fixed = wild === -1 ? p : p.slice(0, p.lastIndexOf("/", wild) + 1);
+        if (!existsSync(join(root, fixed))) err(adrIndexAbs, entry.line, `ADR-${num}: "applies to" path ${p} does not exist`);
+      }
+    }
     if (entry && fm) {
       if (entry.status != null && entry.status.toLowerCase() !== (fm.status ?? "").toLowerCase()) {
         err(adrIndexAbs, entry.line, `status "${entry.status}" != "${fm.status}" in ${rel(abs)}`);

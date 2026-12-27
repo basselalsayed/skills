@@ -147,6 +147,16 @@ export const cases = [
     apply: (m) => m.replace("docs/adr/README.md", "| CI rejects unformatted code |", "|  |"),
   },
   {
+    name: "accepted ADR applies to a missing path",
+    match: /docs\/adr\/README\.md:\d+: ADR-0001: "applies to" path src\/gone does not exist/,
+    apply: (m) => m.replace("docs/adr/README.md", "`AGENTS.md`", "`src/gone`"),
+  },
+  {
+    name: "accepted ADR applies to a glob under a missing directory",
+    match: /ADR-0001: "applies to" path src\/\*\*\/\*\.ts does not exist/,
+    apply: (m) => m.replace("docs/adr/README.md", "`AGENTS.md`", "`src/**/*.ts`"),
+  },
+  {
     name: "ADR index without Decision and Applies to columns",
     match: null,
     apply: (m) =>

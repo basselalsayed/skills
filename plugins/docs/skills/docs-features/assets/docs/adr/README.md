@@ -6,7 +6,8 @@ number in this directory and are never reused. A changed decision amends or
 supersedes its ADR rather than duplicating it.
 
 `Decision` states what was decided in one sentence that makes sense without
-opening the ADR. `Applies to` names the paths or areas it constrains.
+opening the ADR. `Applies to` names the areas it constrains; put paths in
+backticks, relative to the project root.
 
 | ADR | Title | Decision | Applies to | Status | Date |
 | --- | --- | --- | --- | --- | --- |
