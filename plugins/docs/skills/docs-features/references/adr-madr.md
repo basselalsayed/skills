@@ -54,6 +54,8 @@ Chosen option: "...", because ...
   cases"), and `Applies to` names the paths or areas it covers. Put paths in
   backticks, relative to the project root and with a slash (`src/`, not `src`):
   for accepted ADRs the check fails if one does not exist. A glob is checked up
-  to its first wildcard; anything without a slash is not checked. Reviewers read
+  to its first wildcard; anything without a slash is not checked. Write a path that
+  contains spaces as a link (`[Editor](../../Assets/Editor%20Resources/)`), which
+  the link check covers; in backticks it reads as a command. Reviewers read
   the index first and open an ADR only when a change seems to contradict it.
   Both columns are required, and filled in for every ADR.

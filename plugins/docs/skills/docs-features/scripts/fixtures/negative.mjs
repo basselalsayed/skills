@@ -206,6 +206,11 @@ export const cases = [
     apply: (m) => m.write("docs/migration/other.md", "# Notes\n"),
   },
   {
+    name: "ADR applies to a linked path with spaces that is missing",
+    match: /docs\/adr\/README\.md:\d+: broken link: \.\.\/\.\.\/Assets\/Editor%20Resources\//,
+    apply: (m) => m.replace("docs/adr/README.md", "`docs/README.md:1`", "[Editor](../../Assets/Editor%20Resources/)"),
+  },
+  {
     name: ".omc/ reference in AGENTS.md",
     match: /^AGENTS\.md:\d+: forbidden reference "\.omc\/"/,
     apply: (m) => m.append("AGENTS.md", "See .omc/plans/x.md.\n"),
