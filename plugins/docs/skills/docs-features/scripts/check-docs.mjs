@@ -18,8 +18,8 @@
 //   - docs/adr/NNNN-*.md <-> docs/adr/README.md index (status and date match),
 //     MADR frontmatter (status, date, decision-makers) and headings, and
 //     `### Confirmation` when accepted; index `Decision` and `Applies to` cells
-//     are filled when the index has those columns, and paths in backticks under
-//     `Applies to` exist for accepted ADRs
+//     are filled when the index has those columns, and paths in backticks (with
+//     a slash) under `Applies to` exist for accepted ADRs
 //   - no `.omc/` or `archive/ralplan` references under docs/ or in
 //     AGENTS.md, CLAUDE.md, .claude/CLAUDE.md
 //   - every todo is linked from somewhere other than docs/todos/README.md
@@ -80,6 +80,9 @@ const isSeparatorRow = (cells) => cells.every((c) => /^:?-{3,}:?$/.test(c));
 function cleanCell(cell) {
   return cell.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").replace(/\s+/g, " ").trim();
 }
+
+// `src/api/` is a path; `API`, `pytest -k x`, `/api/v1` (a route), `@scope/pkg` and URLs are not.
+const isRepoPath = (s) => s.includes("/") && !/^[/@]|\s|:\/\//.test(s);
 
 const cache = new Map();
 function parse(abs) {
@@ -375,7 +378,7 @@ export function checkDocs(rootArg, { only } = {}) {
             line: row.line,
             status: sCol === -1 ? null : cleanCell(row.cells[sCol] ?? ""),
             date: dCol === -1 ? null : cleanCell(row.cells[dCol] ?? ""),
-            paths: aCol === -1 ? [] : [...(row.cells[aCol] ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()),
+            paths: aCol === -1 ? [] : [...(row.cells[aCol] ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter(isRepoPath),
             blank: filled.filter(([, i]) => !cleanCell(row.cells[i] ?? "")).map(([name]) => name),
           });
         }
@@ -417,7 +420,7 @@ export function checkDocs(rootArg, { only } = {}) {
       for (const p of entry?.paths ?? []) {
         // A glob is checked up to the directory before its first wildcard.
         const wild = p.search(/[*?{[]/);
-        const fixed = wild === -1 ? p : p.slice(0, p.lastIndexOf("/", wild) + 1);
+        const fixed = wild === -1 ? p.replace(/:\d+(-\d+)?$/, "") : p.slice(0, p.lastIndexOf("/", wild) + 1);
         if (!existsSync(join(root, fixed))) err(adrIndexAbs, entry.line, `ADR-${num}: "applies to" path ${p} does not exist`);
       }
     }

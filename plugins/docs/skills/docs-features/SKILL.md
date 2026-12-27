@@ -66,6 +66,10 @@ approved they are converted into these docs and stop being the record.
 sets up `docs/adr/` alone and checks with `--only adr`. Never create the registry
 in such a project unless the user asks to move to the full layout.
 
+If `docs/` already holds project docs but neither `docs/features/README.md` nor a
+`docs-features` marker exists, ask which layout the user wants before step 6: the
+full check fails on existing docs that do not follow it.
+
 ## Registry upkeep and lifecycle
 
 Details and templates: [references/feature-format.md](references/feature-format.md).
@@ -100,8 +104,8 @@ commit, before the first implementation commit.
 6. The conversion commit's changelog entry lists the IDs created (follow
    `docs-changelog`).
 
-When the plan's last change ships, delete the committed plan file in that commit;
-ask before deleting an untracked one.
+When the plan's last change ships, delete the committed plan file in that PR;
+ask before deleting an untracked one, or any plan in an ADR-only project.
 
 Proportionality: a plan touching one feature produces one change block and no
 new ADR unless a decision changed. Full procedure:

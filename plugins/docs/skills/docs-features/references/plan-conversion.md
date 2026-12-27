@@ -33,12 +33,13 @@ Conversion is its own commit, before the first implementation commit. Run
 
 A finished plan still reads like a current one, so it goes when its work ships.
 
-- **Committed plan:** delete it in the last commit of the work, before merge, and
+- **Committed plan:** delete it in the PR that ships its last change, and
   replace links to it with links to the docs it became. Git history keeps it.
 - **Untracked plan** (for example in a tool's scratch directory): git cannot
   restore it, so ask before deleting.
 - **Keep it** while any part is unshipped and has no todo, or while a migration
   ledger for it is open.
+- **ADR-only projects** keep nothing but the decisions, so always ask first.
 - Docs name the source plan in plain text and never link to it.
 
 ## Proportionality

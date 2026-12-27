@@ -7,7 +7,7 @@ supersedes its ADR rather than duplicating it.
 
 `Decision` states what was decided in one sentence that makes sense without
 opening the ADR. `Applies to` names the areas it constrains; put paths in
-backticks, relative to the project root.
+backticks, relative to the project root and with a slash (`src/`, not `src`).
 
 | ADR | Title | Decision | Applies to | Status | Date |
 | --- | --- | --- | --- | --- | --- |

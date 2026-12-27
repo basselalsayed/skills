@@ -7,8 +7,8 @@ already has `docs/` content the full check would reject. The marker
 | Step | In ADR-only mode |
 | --- | --- |
 | Init | Copy only `assets/docs/adr/` into `docs/adr/`, creating only missing files |
-| Guidance file | Insert the block below instead of the `<!-- docs-features -->` block, in the same position |
-| Approved plan | Write, amend or supersede ADRs for its significant decisions. Create no registry rows, change blocks or design docs. Delete the plan when its work ships ([rules](plan-conversion.md#deleting-the-plan)) |
+| Guidance file | Insert the block below instead of the `<!-- docs-features -->` block, in the same position. If this creates the shared section, leave out its "Read `docs/README.md` for the map" sentence, since that file is not set up |
+| Approved plan | Write, amend or supersede ADRs for its significant decisions. Create no registry rows, change blocks or design docs. When its work ships, list what the ADRs do not cover and ask before deleting the plan ([rules](plan-conversion.md#deleting-the-plan)) |
 | Check | `scripts/check-docs.mjs [<root>] --only adr` |
 
 ```markdown

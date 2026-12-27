@@ -49,8 +49,9 @@ Chosen option: "...", because ...
 - **The index stands alone.** `Decision` is one sentence stating the outcome as a
   constraint ("Rate limits are enforced at the HTTP boundary, never in use
   cases"), and `Applies to` names the paths or areas it covers. Put paths in
-  backticks, relative to the project root: for accepted ADRs the check fails if
-  one does not exist (a glob is checked up to its first wildcard). Reviewers read
+  backticks, relative to the project root and with a slash (`src/`, not `src`):
+  for accepted ADRs the check fails if one does not exist. A glob is checked up
+  to its first wildcard; anything without a slash is not checked. Reviewers read
   the index first and open an ADR only when a change seems to contradict it.
   Indexes without these two columns still pass the check; add both, for every
   row, when next editing one.
