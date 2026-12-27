@@ -30,6 +30,9 @@ Chosen option: "...", because ...
   between alternatives. If any of the three is missing, it belongs in a design
   doc or nowhere. A rejected idea that someone is likely to propose again also
   qualifies, with `status: rejected`.
+- **Extracting from existing docs.** List candidates from plans, specs and
+  rejected todos, and keep those that pass the test above. One the code has since
+  reversed is recorded as superseded or skipped, never as accepted.
 - **Amend or supersede, never duplicate.** A change to an existing decision
   edits that ADR (amendment noted under More Information) or adds a new ADR
   and sets the old one to `superseded by ADR-NNNN`. Keep the old file: what was

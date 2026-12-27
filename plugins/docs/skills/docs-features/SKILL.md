@@ -1,6 +1,6 @@
 ---
 name: docs-features
-description: "Feature registry and decision docs under docs/: a master list of built and planned features (docs/features/README.md) with one doc per feature split into Current behaviour and Proposed changes, MADR 4.0 ADRs in docs/adr/, design docs in docs/design/, and project principles. Converts every approved plan into these docs before implementation. Use when the user approves a plan, when planning or shipping a feature, when changing a decision, when asked what exists or is planned, or to set up docs/ in a new repo. Can also be adopted for ADRs alone, and wired into Greptile reviews. Triggers on: approved plan, feature registry, feature doc, requirement, scenario, ADR, MADR, design doc, principles, built, shipped, evidence, check-docs, init docs."
+description: "Feature registry and decision docs under docs/: a master list of built and planned features (docs/features/README.md) with one doc per feature split into Current behaviour and Proposed changes, MADR 4.0 ADRs in docs/adr/, design docs in docs/design/, and project principles. Converts every approved plan into these docs before implementation. Use when the user approves a plan, when planning or shipping a feature, when changing a decision, when asked what exists or is planned, or to set up docs/ in a new repo. Can also be wired into Greptile reviews. Triggers on: approved plan, feature registry, feature doc, requirement, scenario, ADR, MADR, design doc, principles, built, shipped, evidence, check-docs, init docs."
 allowed-tools:
   - Read
   - Edit
@@ -60,16 +60,6 @@ approved they are converted into these docs and stop being the record.
    missing files**. List every file skipped because it already exists, then
    run `scripts/check-docs.mjs` from the project root.
 
-**ADR-only adoption.** When the user wants only decision records, or the marker
-`<!-- docs-features:adr -->` is present in a standard candidate, follow
-[references/adr-only.md](references/adr-only.md) in place of steps 2, 4 and 6: it
-sets up `docs/adr/` alone and checks with `--only adr`. Never create the registry
-in such a project unless the user asks to move to the full layout.
-
-If `docs/` already holds project docs but neither `docs/features/README.md` nor a
-`docs-features` marker exists, ask which layout the user wants before step 6: the
-full check fails on existing docs that do not follow it.
-
 ## Registry upkeep and lifecycle
 
 Details and templates: [references/feature-format.md](references/feature-format.md).
@@ -105,7 +95,7 @@ commit, before the first implementation commit.
    `docs-changelog`).
 
 When the plan's last change ships, delete the committed plan file in that PR;
-ask before deleting an untracked one, or any plan in an ADR-only project.
+ask before deleting an untracked one.
 
 Proportionality: a plan touching one feature produces one change block and no
 new ADR unless a decision changed. Full procedure:
@@ -119,14 +109,14 @@ record the outcome in the ledger:
 
 ## Check
 
-`scripts/check-docs.mjs [<root>] [--only adr]` takes the project root (the directory that
+`scripts/check-docs.mjs [<root>]` takes the project root (the directory that
 contains `docs/`; default: the current directory) and reads `<root>/docs` plus
 `AGENTS.md`, `CLAUDE.md` and `.claude/CLAUDE.md`. It verifies: links resolve
 (incl. ledger destinations and anchors); registry rows ⇄ feature files with
 matching ID and status; unique IDs; `built` rows have Evidence; ADR files ⇄
 index with MADR frontmatter and headings (Confirmation when accepted); todos
 linked from somewhere; statuses from the vocabulary; every Requirement has a
-Scenario. `--only adr` limits it to `docs/adr/`. It exits 0 when clean, 1 with `file:line` on problems, 2 on bad
+Scenario. It exits 0 when clean, 1 with `file:line` on problems, 2 on bad
 usage; `--self-test` runs its fixtures. Run it before every docs commit.
 
 Projects vendor the skill so CI can call it
@@ -139,7 +129,6 @@ then `"check:docs": "node .agents/skills/docs-features/scripts/check-docs.mjs"`)
 | --- | --- |
 | Registry rows, feature doc format, lifecycle | [references/feature-format.md](references/feature-format.md) |
 | ADR format and rules | [references/adr-madr.md](references/adr-madr.md) |
-| Adopting only the ADRs; extracting ADRs from existing docs | [references/adr-only.md](references/adr-only.md) |
 | Having Greptile review PRs against the ADRs | [references/greptile.md](references/greptile.md) |
 | Converting an approved plan | [references/plan-conversion.md](references/plan-conversion.md) |
 | Precedence policy and migration ledger | [references/precedence-and-ledger.md](references/precedence-and-ledger.md) |
