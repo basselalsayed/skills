@@ -15,7 +15,7 @@ export const cases = [
   {
     name: "other bot commit without entry fails",
     expect: "fail",
-    match: /chore: bump: no entry/,
+    match: /chore: bump: does not add/,
     build(repo) {
       const base = repo.activate();
       repo.change("chore: bump", { entry: false, author: OTHER });

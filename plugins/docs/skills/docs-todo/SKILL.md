@@ -77,7 +77,7 @@ item under `docs/todos/`, deleted when the work ships.
 ## What to do
 ```
 
-`Origin` names whatever deferred it: a feature ID, an ADR, a design doc, a
+`Origin` names whatever deferred it: a feature ID, an ADR, a technical design, a
 plan section or a commit. `What to do` is concrete enough for someone else to
 pick up.
 
@@ -86,7 +86,7 @@ pick up.
 1. **One file per item.** Do not batch unrelated work into one todo.
 2. **Linked from somewhere.** The doc that defers the work links the todo: a
    feature doc's `Deferred:` header line or `## Open questions`, an ADR, or a
-   design doc. An unlinked todo fails `check-docs` (from `docs-features`).
+   technical design. An unlinked todo fails `check-docs` (from `docs-features`).
 3. **Deleted on ship.** The commit that ships the work deletes the file,
    removes live links to it from feature docs and other docs, and names the
    slug in its changelog entry as plain text. `check-docs` fails on a

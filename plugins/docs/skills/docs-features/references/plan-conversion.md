@@ -7,8 +7,7 @@ record; `docs/` is. Convert before writing any implementation code.
 ## Procedure
 
 1. **Registry.** One row in `docs/features/README.md` per feature the plan
-   introduces or changes, with `Depends on` filled and the plan's task IDs in
-   `Plan tasks`.
+   introduces or changes, with `Depends on` filled.
 2. **Change blocks.** In each affected feature doc, a
    `### Change: <slug> (approved DD-MM-YYYY)` block under
    `## Proposed changes`, holding the plan's requirements as
@@ -16,9 +15,10 @@ record; `docs/` is. Convert before writing any implementation code.
    New features get a new doc with a `### Change: initial (…)` block.
 3. **ADRs.** A MADR ADR only for significant new decisions; amend or supersede
    existing ADRs otherwise (see [adr-madr.md](adr-madr.md)).
-4. **Design docs.** One `docs/design/<slug>.md` per technical design section
-   of the plan, linked from the feature docs it serves and listed in
-   `docs/design/README.md`. Condense prose; keep every invariant, number,
+4. **Technical designs.** One `docs/technical-design/<slug>.md` per technical
+   design section of the plan, linked from the feature docs it serves and listed
+   in `docs/technical-design/README.md`. Its status is `accepted`, since the plan
+   is approved. Condense prose; keep every invariant, number,
    threshold, sequence and owner.
 5. **Todos.** One `docs/todos/<slug>.md` per deferred item or open question,
    linked from the feature doc's `Deferred:` line or `## Open questions`
@@ -40,6 +40,12 @@ A finished plan still reads like a current one, so it goes when its work ships.
 - **Keep it** while any part is unshipped and has no todo, or while a migration
   ledger for it is open.
 - Docs name the source plan in plain text and never link to it.
+
+## Before approval
+
+A proposal that needs discussion before a plan exists is a technical design with
+`Status: proposed`, or a `proposed` ADR when it is a single decision. There is no
+separate RFC document. On approval, set it to `accepted` and convert the rest.
 
 ## Proportionality
 

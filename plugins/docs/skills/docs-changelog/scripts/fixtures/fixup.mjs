@@ -1,51 +1,48 @@
-// fixup!/squash! prefixes are stripped before the heading is compared.
+// fixup!/squash! commits need no line of their own once their target is listed.
+const fix = (repo, message) => {
+  repo.append("src.txt", "fix\n");
+  repo.commit(message);
+};
+
 export const cases = [
   {
-    name: "fixup! commit with the stripped heading passes",
+    name: "fixup! of a listed commit passes",
     expect: "pass",
     build(repo) {
       const base = repo.activate();
       repo.change("feat: widget");
-      repo.append("src.txt", "fix\n");
-      repo.entry("feat: widget", "Fixes the widget follow-up.");
-      repo.commit("fixup! feat: widget");
+      fix(repo, "fixup! feat: widget");
       return `${base}..HEAD`;
     },
   },
   {
-    name: "squash! fixup! chain with the stripped heading passes",
+    name: "squash! fixup! chain of a listed commit passes",
     expect: "pass",
     build(repo) {
       const base = repo.activate();
       repo.change("feat: gadget");
-      repo.append("src.txt", "fix\n");
-      repo.entry("feat: gadget", "Squashes into the gadget.");
-      repo.commit("squash! fixup! feat: gadget");
+      fix(repo, "squash! fixup! feat: gadget");
       return `${base}..HEAD`;
     },
   },
   {
-    name: "fixup! commit with a prefixed heading fails",
+    name: "fixup! of an unlisted commit fails",
     expect: "fail",
-    match: /no "## feat: widget" heading/,
+    match: /fixup! feat: widget: does not add "- feat: widget"/,
     build(repo) {
       const base = repo.activate();
-      repo.change("feat: widget");
-      repo.append("src.txt", "fix\n");
-      repo.entry("fixup! feat: widget");
-      repo.commit("fixup! feat: widget");
+      fix(repo, "fixup! feat: widget");
       return `${base}..HEAD`;
     },
   },
   {
-    name: "fixup! commit without any entry fails",
+    name: "fixup! whose target only contains a listed subject fails",
     expect: "fail",
-    match: /fixup! feat: widget: no entry/,
+    match: /fixup! feat: wid: does not add/,
     build(repo) {
       const base = repo.activate();
       repo.change("feat: widget");
-      repo.append("src.txt", "fix\n");
-      repo.commit("fixup! feat: widget");
+      fix(repo, "fixup! feat: wid");
       return `${base}..HEAD`;
     },
   },

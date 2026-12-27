@@ -39,13 +39,13 @@ every acceptance gate, every decision block, every open question.
 ```markdown
 | Source (§/line) | Unit | Destination (path#anchor) or Disposition | Conflict resolved by |
 | --- | --- | --- | --- |
-| §4.5 l.987 | Factor-counted cancel | docs/design/recovery.md#cancel-rules | rule c: §4.5 over §10 ADR-0001 |
+| §4.5 l.987 | Factor-counted cancel | docs/technical-design/recovery.md#cancel-rules | rule c: §4.5 over §10 ADR-0001 |
 | §10 l.2840 | Old cancel wording | dropped: superseded by docs/adr/0001-recovery.md | rule c: §4.5 over §10 ADR-0001 |
 | §11 Q4 | Retention period | todo: retention-period | — |
 ```
 
 - **Destination**: a repo-relative path from the `docs/` root
-  (`docs/design/x.md#github-slug-of-heading`); the anchor must exist as a
+  (`docs/technical-design/x.md#github-slug-of-heading`); the anchor must exist as a
   heading in that file.
 - **Disposition** instead of a destination: `dropped: superseded by <where>`,
   `dropped: review history`, or `todo: <slug>` (and `docs/todos/<slug>.md`

@@ -45,7 +45,7 @@
     {
       "name": "docs",
       "source": "./plugins/docs",
-      "description": "Docs conventions for a project: a per-day changelog journal, one-file-per-item todos, and a feature registry with MADR ADRs, design docs and plan conversion, plus their CI checks.",
+      "description": "Docs conventions for a project: a per-branch changelog journal, one-file-per-item todos, and a feature registry with MADR ADRs, technical designs and plan conversion, plus their CI checks.",
       "category": "productivity",
       "skills": [
         "./skills/docs-changelog",

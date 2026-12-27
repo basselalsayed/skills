@@ -16,7 +16,7 @@ export const cases = [
   {
     name: "commit after the boundary without entry fails",
     expect: "fail",
-    match: /feat: new work: no entry/,
+    match: /feat: new work: does not add/,
     build(repo) {
       repo.append("a.txt", "1\n");
       const root = repo.commit("chore: root");
@@ -45,7 +45,7 @@ export const cases = [
   {
     name: "unresolvable boundary SHA falls back to README presence",
     expect: "fail",
-    match: /feat: unlogged: no entry/,
+    match: /feat: unlogged: does not add/,
     build(repo) {
       const base = repo.activate();
       repo.write("docs/changelog/README.md", "# Changelog\n\nActivation boundary: deadbeefdeadbeef\n");

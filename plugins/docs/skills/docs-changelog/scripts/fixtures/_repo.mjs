@@ -2,13 +2,12 @@
 // Each fixture file exports `cases`: { name, expect, match?, build(repo) => "<base>..<head>" }.
 
 import { execFileSync } from "node:child_process";
-import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-export const DAY = "23-10-2026";
 export const DATE = "2026-10-23T12:00:00+02:00";
-export const NEXT_DAY = "24-10-2026";
-export const NEXT_DATE = "2026-10-24T09:00:00+02:00";
+export const LOG = "docs/changelog/2026-10-23-work.md";
+export const logFile = (...subjects) => `# Work\n\nWhy this branch exists.\n\n## Commits\n${subjects.map((s) => `- ${s}\n`).join("")}`;
 
 const DEV = { name: "Dev", email: "dev@example.com" };
 
@@ -43,9 +42,10 @@ export function makeRepo(dir) {
     rm(path) {
       rmSync(join(dir, path));
     },
-    // Changelog entry text for `subject` in the day-file `day`.
-    entry(subject, body = "Touches F-001.", day = DAY) {
-      repo.append(`docs/changelog/${day}.md`, `\n## ${subject}\n${body}\n`);
+    // List `subject` in the branch file `log`, creating it if needed.
+    entry(subject, log = LOG) {
+      if (!existsSync(join(dir, log))) repo.write(log, logFile());
+      repo.append(log, `- ${subject}\n`);
     },
     // Stage everything and commit. Returns the new SHA.
     commit(message, { date = DATE, author = DEV, committer = author, amend = false } = {}) {
@@ -61,9 +61,9 @@ export function makeRepo(dir) {
       return repo.head();
     },
     // A code change plus its entry, committed.
-    change(subject, { body, day = DAY, date = DATE, file = "src.txt", entry = true, ...opts } = {}) {
+    change(subject, { log = LOG, date = DATE, file = "src.txt", entry = true, ...opts } = {}) {
       repo.append(file, `${subject}\n`);
-      if (entry) repo.entry(subject, body, day);
+      if (entry) repo.entry(subject, log);
       return repo.commit(subject, { date, ...opts });
     },
     // Pre-boundary history, then the activation commit adding docs/changelog/README.md.
@@ -77,7 +77,7 @@ export function makeRepo(dir) {
       const boundary = repo.commit("docs: add changelog");
       if (sha) {
         repo.write("docs/changelog/README.md", `# Changelog\n\nActivation boundary: ${boundary}\n`);
-        repo.entry("docs: record activation boundary", "Records the boundary SHA.");
+        repo.entry("docs: record activation boundary");
         repo.commit("docs: record activation boundary");
       }
       return before;

@@ -1,5 +1,3 @@
-import { NEXT_DATE, NEXT_DAY } from "./_repo.mjs";
-
 // Merge commits are exempt; the merged commits are still checked.
 export const cases = [
   {
@@ -8,7 +6,7 @@ export const cases = [
     build(repo) {
       const base = repo.activate();
       repo.git("checkout", "-q", "-b", "topic");
-      repo.change("feat: on topic", { file: "topic.txt", day: NEXT_DAY, date: NEXT_DATE });
+      repo.change("feat: on topic", { file: "topic.txt", log: "docs/changelog/2026-10-24-topic.md" });
       repo.git("checkout", "-q", "main");
       repo.change("feat: on main", { file: "main.txt" });
       repo.git("-c", "user.name=Dev", "-c", "user.email=dev@example.com", "merge", "-q", "--no-ff", "--no-edit", "topic");
@@ -18,7 +16,7 @@ export const cases = [
   {
     name: "merged commit without entry still fails",
     expect: "fail",
-    match: /feat: unlogged on topic: no entry/,
+    match: /feat: unlogged on topic: does not add/,
     build(repo) {
       const base = repo.activate();
       repo.git("checkout", "-q", "-b", "topic");

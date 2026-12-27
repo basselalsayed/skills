@@ -42,7 +42,7 @@ docs/adr/README.md lists past decisions. If a change contradicts an accepted dec
   [A study of 980 ADRs](https://arxiv.org/abs/2602.07609) (February 2026) found
   LLMs accurate on explicit decisions visible in code, and weaker on implicit
   ones and those that depend on deployment configuration.
-- Do not point Greptile at plans or design docs as decision sources. They hold
+- Do not point Greptile at plans or technical designs as decision sources. They hold
   dropped and superseded options that read like rules.
 - A PR that changes a decision edits its ADR in the same PR.
 

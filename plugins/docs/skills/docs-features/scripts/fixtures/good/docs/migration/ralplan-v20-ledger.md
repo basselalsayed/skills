@@ -6,7 +6,7 @@
 
 | Source (§/line) | Unit | Destination (path#anchor) or Disposition | Conflict resolved by |
 | --- | --- | --- | --- |
-| §4.4/876 | Outbox claim uses SKIP LOCKED | docs/design/backend.md#outbox-claim--ack-v2 | — |
+| §4.4/876 | Outbox claim uses SKIP LOCKED | docs/technical-design/backend.md#outbox-claim--ack-v2 | — |
 | §8.3/2014 | T0.1 repo and CI | `docs/features/repo-ci.md#requirement-format-gate` | rule a: CI job vs §8.3 text |
 | §8.3/2020 | T0.2 widget | [widget](../features/widget.md#change-initial-approved-23-10-2026-ralplan-v20) | — |
 | §10/2772 | ADR-0002 queue | dropped: superseded by docs/adr/0001-use-ci-gate.md | rule b: ADR-0001 vs §10 ADR-0002 |

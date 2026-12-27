@@ -15,7 +15,7 @@ export const cases = [
   {
     name: "developer commit with a (#N) subject still needs an entry",
     expect: "fail",
-    match: /feat: looks squashed \(#13\): no entry/,
+    match: /feat: looks squashed \(#13\): does not add/,
     build(repo) {
       const base = repo.activate();
       repo.change("feat: looks squashed (#13)", { entry: false });
