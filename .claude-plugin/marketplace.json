@@ -30,6 +30,7 @@
       "category": "productivity",
       "skills": [
         "./skills/backend-architect",
+        "./skills/decision-page",
         "./skills/example-skill",
         "./skills/frontend-developer",
         "./skills/rebase",
