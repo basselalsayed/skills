@@ -370,8 +370,8 @@ export function checkDocs(rootArg) {
       }
       for (const row of t.rows) {
         for (const m of row.raw.matchAll(/\]\(\s*<?([^)\s>#]+)/g)) {
-          const p = resolve(dirname(adrIndexAbs), m[1]);
-          if (!/^\d{4}-.+\.md$/.test(basename(p))) continue;
+          const p = resolveLink(adrIndexAbs, m[1])?.abs;
+          if (!p || !/^\d{4}-.+\.md$/.test(basename(p))) continue;
           indexRows.set(p, {
             line: row.line,
             status: sCol === -1 ? null : cleanCell(row.cells[sCol] ?? ""),
@@ -381,10 +381,6 @@ export function checkDocs(rootArg) {
           });
         }
       }
-    }
-    for (const { target, line } of idx.links) {
-      const r = resolveLink(adrIndexAbs, target);
-      if (r && /^\d{4}-.+\.md$/.test(basename(r.abs)) && !indexRows.has(r.abs)) indexRows.set(r.abs, { line });
     }
   } else if (adrFiles.length > 0) {
     errors.push(`docs/adr/README.md:1: ADR index missing but docs/adr/ has ADRs`);
@@ -412,7 +408,10 @@ export function checkDocs(rootArg) {
       err(abs, 1, `accepted ADR needs "### Confirmation"`);
     }
     const entry = indexRows.get(abs);
-    if (existsSync(adrIndexAbs) && !entry) err(abs, 1, `not listed in docs/adr/README.md`);
+    if (existsSync(adrIndexAbs) && !entry) {
+      const linked = linkedFrom.get(abs)?.has(adrIndexAbs);
+      err(abs, 1, linked ? `needs a table row in docs/adr/README.md with an inline link` : `not listed in docs/adr/README.md`);
+    }
     for (const name of entry?.blank ?? []) err(adrIndexAbs, entry.line, `ADR-${num}: empty "${name}" cell`);
     if (fm?.status?.toLowerCase() === "accepted") {
       for (const p of entry?.paths ?? []) {
@@ -439,7 +438,8 @@ export function checkDocs(rootArg) {
       const sCol = t.header.findIndex((c) => cleanCell(c).toLowerCase() === "status");
       for (const row of t.rows) {
         const target = row.cells[0]?.match(/\]\(\s*<?([^)\s>#]+)/)?.[1];
-        if (target) designRows.set(resolve(designDir, target), { line: row.line, status: sCol === -1 ? "" : cleanCell(row.cells[sCol] ?? "") });
+        const abs = target && resolveLink(designIndexAbs, target)?.abs;
+        if (abs) designRows.set(abs, { line: row.line, status: sCol === -1 ? "" : cleanCell(row.cells[sCol] ?? "") });
       }
     }
   }
