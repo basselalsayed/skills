@@ -30,13 +30,14 @@ approved they are converted into these docs and stop being the record.
 1. Collect guidance-file candidates at the repo root: `AGENTS.md`, `CLAUDE.md`
    and `.claude/CLAUDE.md`, plus any other agent file the user names (for
    example `GEMINI.md`, `.cursor/rules/`, `.github/copilot-instructions.md`).
-   Files that share content count as one target: resolve symlinks, and treat a
-   file that imports another (`@AGENTS.md`) as that file. Always edit the
-   resolved target; never replace a symlink with a file.
+   Files joined by a symlink or an import (`@AGENTS.md`) count as one target:
+   the file that holds the text. Separate files are separate targets even when
+   their text is identical. Always edit the resolved target; never replace a
+   symlink with a file.
 2. If the marker `<!-- docs-features -->` is present in **any** standard candidate
    (`AGENTS.md`, `CLAUDE.md`, `.claude/CLAUDE.md`), continue with the task and
    ask nothing. If another existing standard candidate neither has the marker
-   nor shares content with one that does, say so in one line: agents that read
+   nor is joined to one that does, say so in one line: agents that read
    only that file miss these rules, and an import fixes it.
 3. Otherwise ask once per skill per session: "Where should the `docs-features`
    pointer go?" Use `AskUserQuestion` when the host provides it; otherwise ask
