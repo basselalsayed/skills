@@ -107,7 +107,7 @@ bundle. Its three skills keep a project's `docs/` directory honest:
 | --- | --- |
 | `docs-changelog` | Per-day engineering journal: every commit appends an entry to `docs/changelog/DD-MM-YYYY.md`. Ships `scripts/check-changelog.mjs` (with `--self-test`). |
 | `docs-todo` | Deferred work as one committed file per item in `docs/todos/`, deleted when shipped. |
-| `docs-features` | Feature registry, feature docs (current vs proposed), MADR ADRs, design docs, and conversion of approved plans into them. Ships `scripts/check-docs.mjs`. |
+| `docs-features` | Feature registry, feature docs (current vs proposed), MADR ADRs, design docs, and conversion of approved plans into them. Can be wired into Greptile reviews. Ships `scripts/check-docs.mjs`. |
 
 On first use each skill asks before adding its row to a shared `## Docs`
 section in `AGENTS.md` / `CLAUDE.md`; markers keep that idempotent.

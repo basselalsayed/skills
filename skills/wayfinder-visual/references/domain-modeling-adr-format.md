@@ -1,10 +1,12 @@
-<!-- Bundled from mattpocock/skills (skills/engineering/domain-modeling), MIT. See ../LICENSE-UPSTREAM. -->
+<!-- Bundled from mattpocock/skills (skills/engineering/domain-modeling), MIT. See ../LICENSE-UPSTREAM. Edited: superseded ADRs are kept, and an existing docs/adr template wins. -->
 
 # ADR Format
 
 ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
 Create the `docs/adr/` directory lazily: only when the first ADR is needed.
+
+If the project already has `docs/adr/template.md`, use that template and list the ADR in `docs/adr/README.md`; the template below is for projects without one.
 
 ## Template
 
@@ -25,7 +27,7 @@ Only include these when they add genuine value. Most ADRs won't need them.
 
 ## When a decision changes
 
-The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. When the code moves on from an ADR, write a new ADR for the new decision, list the old approach in its Considered Options ("we did this, and dropped it, because..."), and delete the old ADR. Git keeps it. Also delete any ADR that fails the bar below.
+The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. When the code moves on from an ADR, write a new ADR for the new decision, list the old approach in its Considered Options ("we did this, and dropped it, because..."), and mark the old ADR as superseded by the new one. Keep the old file, so that agents and reviewers can see what was tried and why it was dropped. Delete an ADR only if it never met the bar below.
 
 ## Numbering
 

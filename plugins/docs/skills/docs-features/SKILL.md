@@ -1,6 +1,6 @@
 ---
 name: docs-features
-description: "Feature registry and decision docs under docs/: a master list of built and planned features (docs/features/README.md) with one doc per feature split into Current behaviour and Proposed changes, MADR 4.0 ADRs in docs/adr/, design docs in docs/design/, and project principles. Converts every approved plan into these docs before implementation. Use when the user approves a plan, when planning or shipping a feature, when changing a decision, when asked what exists or is planned, or to set up docs/ in a new repo. Triggers on: approved plan, feature registry, feature doc, requirement, scenario, ADR, MADR, design doc, principles, built, shipped, evidence, check-docs, init docs."
+description: "Feature registry and decision docs under docs/: a master list of built and planned features (docs/features/README.md) with one doc per feature split into Current behaviour and Proposed changes, MADR 4.0 ADRs in docs/adr/, design docs in docs/design/, and project principles. Converts every approved plan into these docs before implementation. Use when the user approves a plan, when planning or shipping a feature, when changing a decision, when asked what exists or is planned, or to set up docs/ in a new repo. Can also be wired into Greptile reviews. Triggers on: approved plan, feature registry, feature doc, requirement, scenario, ADR, MADR, design doc, principles, built, shipped, evidence, check-docs, init docs."
 allowed-tools:
   - Read
   - Edit
@@ -94,6 +94,9 @@ commit, before the first implementation commit.
 6. The conversion commit's changelog entry lists the IDs created (follow
    `docs-changelog`).
 
+When the plan's last change ships, delete the committed plan file in that PR;
+ask before deleting an untracked one.
+
 Proportionality: a plan touching one feature produces one change block and no
 new ADR unless a decision changed. Full procedure:
 [references/plan-conversion.md](references/plan-conversion.md).
@@ -126,6 +129,7 @@ then `"check:docs": "node .agents/skills/docs-features/scripts/check-docs.mjs"`)
 | --- | --- |
 | Registry rows, feature doc format, lifecycle | [references/feature-format.md](references/feature-format.md) |
 | ADR format and rules | [references/adr-madr.md](references/adr-madr.md) |
+| Having Greptile review PRs against the ADRs | [references/greptile.md](references/greptile.md) |
 | Converting an approved plan | [references/plan-conversion.md](references/plan-conversion.md) |
 | Precedence policy and migration ledger | [references/precedence-and-ledger.md](references/precedence-and-ledger.md) |
 | The AGENTS.md section | [references/agents-md-section.md](references/agents-md-section.md) |

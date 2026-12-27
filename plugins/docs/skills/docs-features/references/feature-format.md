@@ -77,6 +77,7 @@ Rules:
    the change's requirements into `## Current behaviour` (replacing what they
    supersede), deletes the change block, fills `Evidence:` (test name, CI job
    or commit), updates the registry status, and names the feature ID in the
-   changelog entry.
+   changelog entry. When that was the plan's last unshipped change, delete the
+   plan file (see [plan-conversion.md](plan-conversion.md#deleting-the-plan)).
 4. **Deferred / dropped** → status in the row and the doc header; deferred
    links its todo.

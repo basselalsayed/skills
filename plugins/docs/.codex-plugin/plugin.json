@@ -1,6 +1,6 @@
 {
   "name": "docs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Docs conventions for a project: a per-day changelog journal, one-file-per-item todos, and a feature registry with MADR ADRs, design docs and plan conversion, plus their CI checks.",
   "author": {
     "name": "Bassel Al-Sayed",

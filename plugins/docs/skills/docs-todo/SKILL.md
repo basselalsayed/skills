@@ -35,7 +35,7 @@ item under `docs/todos/`, deleted when the work ships.
    sentence listing the same choices and wait. Selecting *Not now* together
    with files means *Not now*.
 4. On insert, for every selected target: follow
-   [references/agents-md-section.md](references/agents-md-section.md). In the
+   [references/agents-md-row.md](references/agents-md-row.md). In the
    resolved target file (created if it does not exist), create the
    `<!-- docs-skills:start -->`…`<!-- docs-skills:end -->` section if absent,
    then add this skill's marker and rows inside it. Never insert twice into

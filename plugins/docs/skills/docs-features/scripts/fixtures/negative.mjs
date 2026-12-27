@@ -1,5 +1,6 @@
 // Negative cases for check-docs.mjs --self-test. Each case mutates a copy of
-// fixtures/good and expects at least one error matching `match`.
+// fixtures/good and expects at least one error matching `match`, or no errors
+// when `match` is null.
 
 import { appendFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -139,6 +140,35 @@ export const cases = [
     name: "ADR index status differs from frontmatter",
     match: /docs\/adr\/README\.md:\d+: status "accepted" != "proposed"/,
     apply: (m) => m.replace("docs/adr/0001-use-ci-gate.md", "status: accepted", "status: proposed"),
+  },
+  {
+    name: "ADR index row with an empty Decision cell",
+    match: /docs\/adr\/README\.md:\d+: ADR-0001: empty "decision" cell/,
+    apply: (m) => m.replace("docs/adr/README.md", "| CI rejects unformatted code |", "|  |"),
+  },
+  {
+    name: "accepted ADR applies to a missing path",
+    match: /docs\/adr\/README\.md:\d+: ADR-0001: "applies to" path src\/gone does not exist/,
+    apply: (m) => m.replace("docs/adr/README.md", "`docs/README.md:1`", "`src/gone`"),
+  },
+  {
+    name: "accepted ADR applies to a glob under a missing directory",
+    match: /ADR-0001: "applies to" path src\/\*\*\/\*\.ts does not exist/,
+    apply: (m) => m.replace("docs/adr/README.md", "`docs/README.md:1`", "`src/**/*.ts`"),
+  },
+  {
+    name: "ADR index without Decision and Applies to columns",
+    match: null,
+    apply: (m) =>
+      m.write(
+        "docs/adr/README.md",
+        "# Decision records\n\n| ADR | Title | Status | Date |\n| --- | --- | --- | --- |\n| [0001](0001-use-ci-gate.md) | Use a CI gate | accepted | 23-10-2026 |\n| [0002](0002-pick-a-queue.md) | Pick a queue | superseded by ADR-0001 | 20-10-2026 |\n",
+      ),
+  },
+  {
+    name: "ADR applies to a linked path with spaces that is missing",
+    match: /docs\/adr\/README\.md:\d+: broken link: \.\.\/\.\.\/Assets\/Editor%20Resources\//,
+    apply: (m) => m.replace("docs/adr/README.md", "`docs/README.md:1`", "[Editor](../../Assets/Editor%20Resources/)"),
   },
   {
     name: ".omc/ reference in AGENTS.md",

@@ -14,7 +14,9 @@
 //     `##### Scenario:` (optional in Phase 2/3 feature docs)
 //   - docs/adr/NNNN-*.md <-> docs/adr/README.md index (status and date match),
 //     MADR frontmatter (status, date, decision-makers) and headings, and
-//     `### Confirmation` when accepted
+//     `### Confirmation` when accepted; index `Decision` and `Applies to` cells
+//     are filled when the index has those columns, and paths in backticks (with
+//     a slash) under `Applies to` exist for accepted ADRs
 //   - no `.omc/` or `archive/ralplan` references under docs/ or in
 //     AGENTS.md, CLAUDE.md, .claude/CLAUDE.md
 //   - every todo is linked from somewhere other than docs/todos/README.md
@@ -75,6 +77,9 @@ const isSeparatorRow = (cells) => cells.every((c) => /^:?-{3,}:?$/.test(c));
 function cleanCell(cell) {
   return cell.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").replace(/\s+/g, " ").trim();
 }
+
+// `src/api/` is a path; `API`, `pytest -k x`, `/api/v1` (a route), `@scope/pkg` and URLs are not.
+const isRepoPath = (s) => s.includes("/") && !/^[/@]|\s|:\/\//.test(s);
 
 const cache = new Map();
 function parse(abs) {
@@ -349,12 +354,14 @@ export function checkDocs(rootArg) {
   // ADRs.
   const adrFiles = mdFiles.filter((f) => inDir(f, "adr") && /^\d{4}-.+\.md$/.test(basename(f)));
   const adrIndexAbs = join(docsDir, "adr", "README.md");
-  const indexRows = new Map(); // abs -> { line, status, date }
+  const indexRows = new Map(); // abs -> { line, status, date, paths, blank }
   if (existsSync(adrIndexAbs)) {
     const idx = parse(adrIndexAbs);
     for (const t of idx.tables) {
       const col = (name) => t.header.findIndex((c) => cleanCell(c).toLowerCase() === name);
       const [sCol, dCol] = [col("status"), col("date")];
+      const aCol = col("applies to");
+      const filled = ["decision", "applies to"].map((name) => [name, col(name)]).filter(([, i]) => i !== -1);
       for (const row of t.rows) {
         for (const m of row.raw.matchAll(/\]\(\s*<?([^)\s>#]+)/g)) {
           const p = resolve(dirname(adrIndexAbs), m[1]);
@@ -363,6 +370,8 @@ export function checkDocs(rootArg) {
             line: row.line,
             status: sCol === -1 ? null : cleanCell(row.cells[sCol] ?? ""),
             date: dCol === -1 ? null : cleanCell(row.cells[dCol] ?? ""),
+            paths: aCol === -1 ? [] : [...(row.cells[aCol] ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter(isRepoPath),
+            blank: filled.filter(([, i]) => !cleanCell(row.cells[i] ?? "")).map(([name]) => name),
           });
         }
       }
@@ -398,6 +407,15 @@ export function checkDocs(rootArg) {
     }
     const entry = indexRows.get(abs);
     if (existsSync(adrIndexAbs) && !entry) err(abs, 1, `not listed in docs/adr/README.md`);
+    for (const name of entry?.blank ?? []) err(adrIndexAbs, entry.line, `ADR-${num}: empty "${name}" cell`);
+    if (fm?.status?.toLowerCase() === "accepted") {
+      for (const p of entry?.paths ?? []) {
+        // A glob is checked up to the directory before its first wildcard.
+        const wild = p.search(/[*?{[]/);
+        const fixed = wild === -1 ? p.replace(/:\d+(-\d+)?$/, "") : p.slice(0, p.lastIndexOf("/", wild) + 1);
+        if (!existsSync(join(root, fixed))) err(adrIndexAbs, entry.line, `ADR-${num}: "applies to" path ${p} does not exist`);
+      }
+    }
     if (entry && fm) {
       if (entry.status != null && entry.status.toLowerCase() !== (fm.status ?? "").toLowerCase()) {
         err(adrIndexAbs, entry.line, `status "${entry.status}" != "${fm.status}" in ${rel(abs)}`);
@@ -480,7 +498,7 @@ function pluginCacheHint() {
 }
 
 // Self-test: fixtures/good must pass; each case in fixtures/negative.mjs mutates a
-// copy of it and must produce an error matching `match`.
+// copy of it and must produce an error matching `match`, or none when `match` is null.
 async function selfTest() {
   const fixtures = join(SCRIPT_DIR, "fixtures");
   const good = join(fixtures, "good");
@@ -500,9 +518,9 @@ async function selfTest() {
       cpSync(good, dir, { recursive: true });
       tc.apply(mutator(dir));
       const errs = checkDocs(dir);
-      verdict = errs.some((e) => tc.match.test(e))
-        ? null
-        : `expected an error matching ${tc.match}, got: ${errs.length ? errs.join(" | ") : "no errors"}`;
+      const got = errs.length ? errs.join(" | ") : "no errors";
+      if (tc.match === null) verdict = errs.length ? `expected pass, got: ${got}` : null;
+      else verdict = errs.some((e) => tc.match.test(e)) ? null : `expected an error matching ${tc.match}, got: ${got}`;
     } catch (e) {
       verdict = `threw: ${e.message}`;
     } finally {
@@ -512,7 +530,7 @@ async function selfTest() {
       failed++;
       console.log(`FAIL ${tc.name}: ${verdict}`);
     } else {
-      console.log(`ok   ${tc.name} (fail)`);
+      console.log(`ok   ${tc.name} (${tc.match === null ? "pass" : "fail"})`);
     }
   }
   const total = cases.length + 1;
