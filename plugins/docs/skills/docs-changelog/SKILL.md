@@ -128,8 +128,8 @@ file that is already merged.
 
 Projects that used one `DD-MM-YYYY.md` file per day switch like this:
 
-1. Leave the old files as they are. They stay readable, and the checker ignores
-   them.
+1. Leave the old files as they are. They stay readable, and both checkers
+   ignore them.
 2. Replace `docs/changelog/README.md` with the
    [template](assets/docs/changelog/README.md), and add this branch's file, in
    one commit.
