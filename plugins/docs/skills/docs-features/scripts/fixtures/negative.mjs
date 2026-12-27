@@ -1,6 +1,6 @@
 // Negative cases for check-docs.mjs --self-test. Each case mutates a copy of
 // fixtures/good and expects at least one error matching `match`, or no errors
-// when `match` is null. `only` runs a partial check.
+// when `match` is null.
 
 import { appendFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -164,29 +164,6 @@ export const cases = [
         "docs/adr/README.md",
         "# Decision records\n\n| ADR | Title | Status | Date |\n| --- | --- | --- | --- |\n| [0001](0001-use-ci-gate.md) | Use a CI gate | accepted | 23-10-2026 |\n| [0002](0002-pick-a-queue.md) | Pick a queue | superseded by ADR-0001 | 20-10-2026 |\n",
       ),
-  },
-  {
-    name: "--only adr ignores problems outside docs/adr",
-    only: "adr",
-    match: null,
-    apply: (m) => {
-      m.write("docs/todos/orphan.md", "# Orphan\nSee .omc/plans/x.md and [gone](gone.md).\n");
-      m.append("AGENTS.md", "See .omc/plans/x.md.\n");
-      m.rm("docs/features/README.md");
-      m.append(LEDGER, "| x |  | y | z |\n");
-    },
-  },
-  {
-    name: "--only adr still checks ADRs",
-    only: "adr",
-    match: /0001-use-ci-gate\.md:1: accepted ADR needs "### Confirmation"/,
-    apply: (m) => m.replace("docs/adr/0001-use-ci-gate.md", "### Confirmation", "### Checks"),
-  },
-  {
-    name: "--only adr still checks links from ADRs",
-    only: "adr",
-    match: /0002-pick-a-queue\.md:\d+: broken link: gone\.md/,
-    apply: (m) => m.append("docs/adr/0002-pick-a-queue.md", "\n[gone](gone.md)\n"),
   },
   {
     name: ".omc/ reference in AGENTS.md",

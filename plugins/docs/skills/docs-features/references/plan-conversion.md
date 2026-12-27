@@ -39,7 +39,6 @@ A finished plan still reads like a current one, so it goes when its work ships.
   restore it, so ask before deleting.
 - **Keep it** while any part is unshipped and has no todo, or while a migration
   ledger for it is open.
-- **ADR-only projects** keep nothing but the decisions, so always ask first.
 - Docs name the source plan in plain text and never link to it.
 
 ## Proportionality
