@@ -29,6 +29,18 @@ record; `docs/` is. Convert before writing any implementation code.
 Conversion is its own commit, before the first implementation commit. Run
 `scripts/check-docs.mjs` before committing it.
 
+## Deleting the plan
+
+A finished plan still reads like a current one, so it goes when its work ships.
+
+- **Committed plan:** delete it in the last commit of the work, before merge, and
+  replace links to it with links to the docs it became. Git history keeps it.
+- **Untracked plan** (for example in a tool's scratch directory): git cannot
+  restore it, so ask before deleting.
+- **Keep it** while any part is unshipped and has no todo, or while a migration
+  ledger for it is open.
+- Docs name the source plan in plain text and never link to it.
+
 ## Proportionality
 
 A plan touching one feature produces one change block and no new ADR unless a

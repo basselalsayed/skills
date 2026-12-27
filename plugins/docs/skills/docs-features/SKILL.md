@@ -100,6 +100,9 @@ commit, before the first implementation commit.
 6. The conversion commit's changelog entry lists the IDs created (follow
    `docs-changelog`).
 
+When the plan's last change ships, delete the committed plan file in that commit;
+ask before deleting an untracked one.
+
 Proportionality: a plan touching one feature produces one change block and no
 new ADR unless a decision changed. Full procedure:
 [references/plan-conversion.md](references/plan-conversion.md).
