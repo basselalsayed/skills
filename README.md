@@ -11,24 +11,34 @@ In Claude Code:
 
 ```
 /plugin marketplace add basselalsayed/skills
-/plugin install bsas-skills@skills
+/plugin install bsas-skills@bsas-skills
 ```
 
 This installs all skills and the four agents. They are namespaced by plugin, for
 example `/bsas-skills:rebase`.
 
-The plugin used to be called `skills`. Claude Code moves existing
-`skills@skills` installs to the new name when the marketplace updates.
+The marketplace and this plugin used to be called `skills`, and `bsas-docs` used
+to be `docs`. When the marketplace updates, Claude Code moves existing installs
+to the new plugin names but keeps calling the marketplace `skills`. To switch
+that too, remove it, then add and install again. Removing it uninstalls its
+plugins:
+
+```
+/plugin marketplace remove skills
+/plugin marketplace add basselalsayed/skills
+/plugin install bsas-skills@bsas-skills
+/plugin install bsas-docs@bsas-skills
+```
 
 ### Codex plugin marketplace
 
 ```sh
 codex plugin marketplace add basselalsayed/skills
-codex plugin add bsas-skills@skills
+codex plugin add bsas-skills@bsas-skills
 ```
 
-If you installed it under the old name, run `codex plugin remove skills@skills`
-first.
+If you installed it under the old name, first run
+`codex plugin remove skills@skills` and `codex plugin marketplace remove skills`.
 
 This installs the skill bundle. The repository also includes project-scoped
 Codex custom agents under `.codex/agents/`; Codex discovers those when working
@@ -55,7 +65,7 @@ skills/
 ├── .agents/plugins/
 │   └── marketplace.json   # Codex marketplace catalog
 ├── .claude-plugin/
-│   ├── marketplace.json   # marketplace listing the bundle and docs plugins
+│   ├── marketplace.json   # marketplace listing the bsas-skills and bsas-docs plugins
 │   └── plugin.json        # Claude Code plugin manifest
 ├── .codex-plugin/
 │   └── plugin.json        # Codex plugin manifest
@@ -66,7 +76,7 @@ skills/
 ├── skills/
 │   └── <skill-name>/
 │       └── SKILL.md       # one folder per skill
-├── plugins/docs/          # the docs plugin (own manifests + skills/)
+├── plugins/docs/          # the bsas-docs plugin (own manifests + skills/)
 └── scripts/
     └── sync-skills.mjs    # regenerates skills[] from skills/ and plugins/*/skills/
 ```
@@ -108,7 +118,7 @@ for that skill.
 
 ## Docs plugin
 
-`plugins/docs/` is a second plugin, `docs`, separate from the root
+`plugins/docs/` is a second plugin, `bsas-docs`, separate from the root
 `bsas-skills` bundle. Its three skills keep a project's `docs/` directory honest:
 
 | Skill | What it does |
@@ -134,10 +144,10 @@ For personal use in Claude Code:
 
 ```
 /plugin marketplace add basselalsayed/skills
-/plugin install docs@skills
+/plugin install bsas-docs@bsas-skills
 ```
 
-The skills are then invoked as `/docs:docs-<name>`. A plugin-cache install is
+The skills are then invoked as `/bsas-docs:docs-<name>`. A plugin-cache install is
 not a stable path for CI; vendor instead.
 
 ## Add a new skill
