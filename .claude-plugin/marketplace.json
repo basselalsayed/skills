@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "skills",
+  "name": "bsas-skills",
   "owner": {
     "name": "Bassel Al-Sayed"
   },
@@ -44,7 +44,7 @@
       ]
     },
     {
-      "name": "docs",
+      "name": "bsas-docs",
       "source": "./plugins/docs",
       "description": "Docs conventions for a project: a per-branch changelog journal, one-file-per-item todos, and a feature registry with MADR ADRs, technical designs and plan conversion, plus their CI checks.",
       "category": "productivity",
@@ -56,6 +56,7 @@
     }
   ],
   "renames": {
-    "skills": "bsas-skills"
+    "skills": "bsas-skills",
+    "docs": "bsas-docs"
   }
 }

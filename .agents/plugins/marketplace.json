@@ -1,5 +1,5 @@
 {
-  "name": "skills",
+  "name": "bsas-skills",
   "interface": {
     "displayName": "Bassel Al-Sayed's Skills"
   },
@@ -17,7 +17,7 @@
       "category": "Developer Tools"
     },
     {
-      "name": "docs",
+      "name": "bsas-docs",
       "source": {
         "source": "local",
         "path": "./plugins/docs"
