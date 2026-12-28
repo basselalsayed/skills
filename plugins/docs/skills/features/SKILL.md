@@ -1,5 +1,5 @@
 ---
-name: docs-features
+name: features
 description: "Feature registry and decision docs under docs/: a master list of built and planned features (docs/features/README.md) with one doc per feature split into Current behaviour and Proposed changes, MADR 4.0 ADRs in docs/adr/, technical designs in docs/technical-design/, runbooks, research and project principles. Converts every approved plan into these docs before implementation. Use when the user approves a plan, when planning or shipping a feature, when changing a decision, when asked what exists or is planned, or to set up docs/ in a new or existing repo. Can also be wired into Greptile reviews. Triggers on: approved plan, feature registry, feature doc, requirement, scenario, ADR, MADR, technical design, runbook, principles, built, shipped, evidence, check-docs, init docs."
 allowed-tools:
   - Read
@@ -45,7 +45,7 @@ visual design do not belong in `technical-design/`.
    ask nothing. If another existing standard candidate neither has the marker
    nor is joined to one that does, say so in one line: agents that read
    only that file miss these rules, and an import fixes it.
-3. Otherwise ask once per skill per session: "Where should the `docs-features`
+3. Otherwise ask once per skill per session: "Where should the `features`
    pointer go?" Use `AskUserQuestion` when the host provides it; otherwise ask
    in one plain sentence listing the same choices and wait. Offer the choices
    for what exists, first one recommended, plus `Others` (the user names paths
@@ -117,9 +117,9 @@ commit, before the first implementation commit.
 3. A MADR ADR only for significant new decisions; amend/supersede existing
    ADRs otherwise.
 4. A `docs/technical-design/<slug>.md` per technical design section.
-5. A todo per deferred item or open question (follow `docs-todo`).
+5. A todo per deferred item or open question (follow the `todo` skill).
 6. The conversion commit's changelog entry lists the IDs created (follow
-   `docs-changelog`).
+   `changelog`).
 
 When the plan's last change ships, delete the committed plan file in that PR;
 ask before deleting an untracked one.
@@ -149,8 +149,8 @@ Scenario. It exits 0 when clean, 1 with `file:line` on problems, 2 on bad
 usage; `--self-test` runs its fixtures. Run it before every docs commit.
 
 Projects vendor the skill so CI can call it
-(`npx skills add basselalsayed/skills --skill docs-features -a claude-code`,
-then `"check:docs": "node .agents/skills/docs-features/scripts/check-docs.mjs"`).
+(`npx skills add basselalsayed/skills --skill features -a claude-code`,
+then `"check:docs": "node .agents/skills/features/scripts/check-docs.mjs"`).
 
 ## Reference index
 

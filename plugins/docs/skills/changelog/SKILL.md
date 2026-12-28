@@ -1,5 +1,5 @@
 ---
-name: docs-changelog
+name: changelog
 description: "Engineering journal under docs/changelog/: one file per branch (YYYY-MM-DD-<branch>.md) saying why the change was made, with every in-scope commit listed in it by the commit itself. Use whenever you are about to commit in a repo with docs/changelog/, when amending or rebasing commits, when setting up or fixing the changelog CI check, or when the user asks what changed and why. Triggers on: commit, changelog, journal, check-changelog, activation boundary, rebase, amend, revert."
 allowed-tools:
   - Read
@@ -30,7 +30,7 @@ branch that says why the change was made, listing every development commit. It i
    ask nothing. If another existing standard candidate neither has the marker
    nor is joined to one that does, say so in one line: agents that read
    only that file miss these rules, and an import fixes it.
-3. Otherwise ask once per skill per session: "Where should the `docs-changelog`
+3. Otherwise ask once per skill per session: "Where should the `changelog`
    pointer go?" Use `AskUserQuestion` when the host provides it; otherwise ask
    in one plain sentence listing the same choices and wait. Offer the choices
    for what exists, first one recommended, plus `Others` (the user names paths
@@ -148,8 +148,8 @@ the range; `scripts/check-changelog.mjs --self-test` builds fixture repos
 dir and asserts pass/fail. Run it before pushing.
 
 Projects call the vendored copy (`npx skills add basselalsayed/skills --skill
-docs-changelog -a claude-code`), e.g. a `package.json` script
-`"check:changelog": "node .agents/skills/docs-changelog/scripts/check-changelog.mjs"`.
+changelog -a claude-code`), e.g. a `package.json` script
+`"check:changelog": "node .agents/skills/changelog/scripts/check-changelog.mjs"`.
 A plugin-cache install is for personal use; CI needs the vendored path. CI
 passes these ranges and checks out with `fetch-depth: 0`:
 

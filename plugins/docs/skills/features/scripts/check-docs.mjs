@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Consistency check for a docs/ tree laid out by the docs-* skills.
+// Consistency check for a docs/ tree laid out by the bsas-docs skills.
 //
 // Usage:  node check-docs.mjs [<root>]      (root defaults to the cwd)
 //         node check-docs.mjs --self-test

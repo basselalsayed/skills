@@ -1,6 +1,6 @@
-# AGENTS.md section and row for `docs-todo`
+# AGENTS.md section and row for `todo`
 
-All `docs-*` skills share one section in the guidance file. Each skill owns a
+All `bsas-docs` skills share one section in the guidance file. Each skill owns a
 marker line and the row(s) under it.
 
 ## Section skeleton (create only if `<!-- docs-skills:start -->` is absent)
@@ -10,7 +10,7 @@ Place it at the end of the file, separated by one blank line:
 ```markdown
 <!-- docs-skills:start -->
 ## Docs
-Conventions for `docs/` come from the `docs-*` skills (vendored under `.agents/skills/`). Read `docs/README.md` for the map.
+Conventions for `docs/` come from the `bsas-docs` skills (vendored under `.agents/skills/`). Read `docs/README.md` for the map.
 | Need | Read | Rule |
 | --- | --- | --- |
 <!-- docs-skills:end -->
@@ -20,7 +20,7 @@ Conventions for `docs/` come from the `docs-*` skills (vendored under `.agents/s
 
 ```markdown
 <!-- docs-todo -->
-| Deferred work | `docs/todos/` | Deferred features/fixes become a committed file; delete when shipped. Follow `docs-todo` |
+| Deferred work | `docs/todos/` | Deferred features/fixes become a committed file; delete when shipped. Follow the `todo` skill |
 ```
 
 ## Placement

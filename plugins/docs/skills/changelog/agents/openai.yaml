@@ -1,4 +1,4 @@
 interface:
   display_name: "Docs: Changelog"
   short_description: "One changelog file per branch, updated by every commit"
-  default_prompt: "Use $docs-changelog to record this commit in the branch's changelog file."
+  default_prompt: "Use $changelog to record this commit in the branch's changelog file."

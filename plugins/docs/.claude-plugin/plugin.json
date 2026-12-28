@@ -16,8 +16,8 @@
     "feature-registry"
   ],
   "skills": [
-    "./skills/docs-changelog",
-    "./skills/docs-features",
-    "./skills/docs-todo"
+    "./skills/changelog",
+    "./skills/features",
+    "./skills/todo"
   ]
 }

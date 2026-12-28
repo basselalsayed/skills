@@ -123,9 +123,9 @@ for that skill.
 
 | Skill | What it does |
 | --- | --- |
-| `docs-changelog` | Engineering journal with one file per branch, `docs/changelog/YYYY-MM-DD-<branch>.md`: why the change was made, and every commit. Ships `scripts/check-changelog.mjs` (with `--self-test`). |
-| `docs-todo` | Deferred work as one committed file per item in `docs/todos/`, deleted when shipped. |
-| `docs-features` | Feature registry, feature docs (current vs proposed), MADR ADRs, technical designs, runbooks, research, and conversion of approved plans into them. Can be wired into Greptile reviews. Ships `scripts/check-docs.mjs`. |
+| `changelog` | Engineering journal with one file per branch, `docs/changelog/YYYY-MM-DD-<branch>.md`: why the change was made, and every commit. Ships `scripts/check-changelog.mjs` (with `--self-test`). |
+| `todo` | Deferred work as one committed file per item in `docs/todos/`, deleted when shipped. |
+| `features` | Feature registry, feature docs (current vs proposed), MADR ADRs, technical designs, runbooks, research, and conversion of approved plans into them. Can be wired into Greptile reviews. Ships `scripts/check-docs.mjs`. |
 
 On first use each skill asks before adding its row to a shared `## Docs`
 section in `AGENTS.md` / `CLAUDE.md`; markers keep that idempotent. When a
@@ -135,9 +135,9 @@ every agent reads the same rules.
 For a project, vendor the skills so CI can run their scripts:
 
 ```sh
-npx skills add basselalsayed/skills --skill docs-changelog -a claude-code
-npx skills add basselalsayed/skills --skill docs-todo -a claude-code
-npx skills add basselalsayed/skills --skill docs-features -a claude-code
+npx skills add basselalsayed/skills --skill changelog -a claude-code
+npx skills add basselalsayed/skills --skill todo -a claude-code
+npx skills add basselalsayed/skills --skill features -a claude-code
 ```
 
 For personal use in Claude Code:
@@ -147,7 +147,7 @@ For personal use in Claude Code:
 /plugin install bsas-docs@bsas-skills
 ```
 
-The skills are then invoked as `/bsas-docs:docs-<name>`. A plugin-cache install is
+The skills are then invoked as `/bsas-docs:<name>`. A plugin-cache install is
 not a stable path for CI; vendor instead.
 
 ## Add a new skill
