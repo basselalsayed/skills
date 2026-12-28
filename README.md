@@ -11,17 +11,24 @@ In Claude Code:
 
 ```
 /plugin marketplace add basselalsayed/skills
-/plugin install skills@skills
+/plugin install bsas-skills@skills
 ```
 
-This installs all skills and the four agents.
+This installs all skills and the four agents. They are namespaced by plugin, for
+example `/bsas-skills:rebase`.
+
+The plugin used to be called `skills`. Claude Code moves existing
+`skills@skills` installs to the new name when the marketplace updates.
 
 ### Codex plugin marketplace
 
 ```sh
 codex plugin marketplace add basselalsayed/skills
-codex plugin add skills@skills
+codex plugin add bsas-skills@skills
 ```
+
+If you installed it under the old name, run `codex plugin remove skills@skills`
+first.
 
 This installs the skill bundle. The repository also includes project-scoped
 Codex custom agents under `.codex/agents/`; Codex discovers those when working
@@ -101,8 +108,8 @@ for that skill.
 
 ## Docs plugin
 
-`plugins/docs/` is a second plugin, `docs`, separate from the root `skills`
-bundle. Its three skills keep a project's `docs/` directory honest:
+`plugins/docs/` is a second plugin, `docs`, separate from the root
+`bsas-skills` bundle. Its three skills keep a project's `docs/` directory honest:
 
 | Skill | What it does |
 | --- | --- |
