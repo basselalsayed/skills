@@ -5,9 +5,23 @@ fan-out, and recovery across process failure. Keep short independent jobs in a
 simpler runner when they do not need those semantics. Temporal owns durable
 sequencing; application use cases still own business decisions and state.
 
+This file holds the architecture rules. Load a detail file only for the task at
+hand:
+
+| Task | Read |
+| --- | --- |
+| Write a workflow, activity, worker, or client start | [Python patterns](temporal/python-patterns.md) |
+| Choose timeouts, heartbeats, or retries; raise or handle errors | [Failures and timeouts](temporal/failures-and-timeouts.md) |
+| Signals, queries, updates, cancellation, compensation, fan-out, children, continue-as-new | [Messages and lifecycle](temporal/messages-and-lifecycle.md) |
+| Edit a workflow that may have running executions; roll out workers | [Versioning](temporal/versioning.md) |
+| Test workflows and activities; replay histories | [Testing](temporal/testing.md) |
+| Limits, metrics, payload encryption, diagnosing a stuck execution | [Operations](temporal/operations.md) |
+
 Verify fast-moving APIs against the current official Temporal Python SDK docs.
-For implementation shapes, also read
-[Python patterns](temporal/python-patterns.md).
+For topics not covered here (Nexus, AI SDK integrations, external payload
+storage, other languages), use the official
+[Temporal developer skill](https://github.com/temporalio/skill-temporal-developer).
+Where it differs on architecture, this skill's rules win.
 
 ## Contents
 
@@ -79,6 +93,15 @@ durable failures:
   or large generated content. Persist large artifacts and pass references.
 - Prefer additive fields with defaults; version a contract when meaning changes.
 - Keep PII and message content out of search attributes.
+
+Define Temporal history DTOs as plain frozen, slotted dataclasses. This is a
+mechanically enforceable history contract: it keeps durable payloads decoupled
+from persistence/domain entities and from opting into Temporal's Pydantic data
+converter. Pydantic may still be present in the worker process or admitted by
+the workflow sandbox's imports-passthrough; that does not make the Temporal wire
+format Pydantic. With the default Temporal converter, keep the history DTO
+contract plain and stable. See [architecture.md](architecture.md) for the
+general Pydantic-versus-dataclass boundary.
 
 This is primarily a replay-compatibility boundary, not a sandbox workaround:
 later deployments must still decode historical payloads.
@@ -155,14 +178,17 @@ later repair drift between Temporal and database state.
 
 ## Retries, cancellation, and history
 
-- Set explicit workflow bounds and activity start-to-close or schedule-to-close
-  timeouts. Prefer bounded activity retries to whole-workflow retries for
+- Set an explicit start-to-close or schedule-to-close timeout on every activity.
+  Bound a workflow with a deadline inside it, not a workflow timeout: expiry of
+  the latter runs no cleanup. Prefer bounded activity retries to whole-workflow retries for
   user-visible work.
 - Centralize `non_retryable_error_types` as tested class-name strings. Name
   domain-specific permanent errors; never classify every broad dependency type
   such as `ValidationError` as permanent.
 - Bound transient retries because an activity replay can repeat billed work.
-- Heartbeat long work well inside the timeout with small resumable details.
+- Heartbeat long work well inside the timeout with small resumable details. Set
+  `heartbeat_timeout` only on an activity that calls `activity.heartbeat()`;
+  otherwise the server times out healthy work.
   Cancellation of a running activity also depends on heartbeats.
 - Use `WAIT_CANCELLATION_COMPLETED` when cleanup must finish before the workflow
   advances. Finalize terminal state through a separately retryable activity and
@@ -206,6 +232,8 @@ database records stuck active.
 - [ ] All I/O occurs in idempotent, fenced activities through application
       operations; no UoW spans an RPC.
 - [ ] History contains small stable DTOs, not entities, clients, bytes, or PII.
+- [ ] Temporal history DTOs are plain frozen, slotted dataclasses; worker
+      Pydantic availability has not changed the default-converter wire contract.
 - [ ] Workflow IDs, logical attempts, duplicate policies, retries, and deadlines
       match business semantics.
 - [ ] Outbox ordering, lease renewal, RPC timeout, and sweep behavior form one

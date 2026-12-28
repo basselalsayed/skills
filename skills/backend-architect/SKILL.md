@@ -95,7 +95,12 @@ Read the relevant file before implementing — each holds the detailed rules and
 | Atomic use cases — one operation, one UoW transaction, the `__call__` convention | [references/use-cases.md](references/use-cases.md) |
 | Workflows — multi-step orchestration, slow external calls, retries, and outbox boundaries | [references/workflows.md](references/workflows.md) |
 | Temporal architecture, determinism, worker DI, outbox dispatch, cancellation, replay, and operations | [references/temporal.md](references/temporal.md) |
-| Temporal Python SDK implementation shapes (load only while coding adapters) | [references/temporal/python-patterns.md](references/temporal/python-patterns.md) |
+| Temporal Python SDK shapes: workflow, heartbeating activity, worker, client start | [references/temporal/python-patterns.md](references/temporal/python-patterns.md) |
+| Temporal timeouts, heartbeats, retries, and error mapping | [references/temporal/failures-and-timeouts.md](references/temporal/failures-and-timeouts.md) |
+| Temporal signals, queries, updates, cancellation, compensation, fan-out, continue-as-new | [references/temporal/messages-and-lifecycle.md](references/temporal/messages-and-lifecycle.md) |
+| Temporal patching, Worker Versioning, and rollout | [references/temporal/versioning.md](references/temporal/versioning.md) |
+| Temporal workflow, activity, and replay tests | [references/temporal/testing.md](references/temporal/testing.md) |
+| Temporal limits, metrics, encryption, and troubleshooting | [references/temporal/operations.md](references/temporal/operations.md) |
 | External API gateways (ports & adapters), DI wiring, provider swapping | [references/gateways.md](references/gateways.md) |
 | HTTP router conventions, request body schemas (`BaseParams` vs `BaseSchema`), principal injection | [references/api-layer.md](references/api-layer.md) |
 | JWT validation, principal construction, token state, and resource authorization | [references/authentication-authorization.md](references/authentication-authorization.md) |
