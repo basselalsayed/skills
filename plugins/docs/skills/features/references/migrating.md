@@ -34,11 +34,11 @@ check in the last one; until then `check-docs` output is the remaining work.
    ([precedence-and-ledger.md](precedence-and-ledger.md)), then delete the plan
    under the rules in [plan-conversion.md](plan-conversion.md#deleting-the-plan).
 7. **Enforcement.** Remove project skills that these replace, vendor the
-   `docs-*` skills, add both checks to CI, and update the guidance files.
+   `bsas-docs` skills, add both checks to CI, and update the guidance files.
 
-## From version 0.x of the docs plugin
+## From version 0.x of the docs plugin (now `bsas-docs`)
 
-Update the vendored `docs-*` skills in the same PR, since CI runs their checks.
+Update the vendored `bsas-docs` skills in the same PR, since CI runs their checks.
 
 1. `git mv docs/design docs/technical-design` and fix links. The check does not
    see mentions in code, `CONTEXT.md` or config, so find them with
@@ -50,9 +50,22 @@ Update the vendored `docs-*` skills in the same PR, since CI runs their checks.
 4. Group the registry by product area. IDs stay as they are; `Phase` in feature
    docs and the `Plan tasks` column are optional.
 5. Move the changelog to one file per branch: see "Moving from day-files" in the
-   `docs-changelog` skill.
+   `changelog` skill.
 6. Every file in `docs/migration/` needs the four-column table in
    [precedence-and-ledger.md](precedence-and-ledger.md). Convert ledgers that
    differ; ask before deleting a closed one.
 7. Replace the blocks inside `<!-- docs-skills:start -->` in the guidance file
    with the current ones ([agents-md-section.md](agents-md-section.md)).
+
+## From the `docs-` skill names
+
+The skills used to be `docs-changelog`, `docs-features` and `docs-todo`. In a
+project that vendors them, do this in one PR:
+
+1. Add `changelog`, `features` and `todo` with `npx skills add`, and remove the
+   three old folders and their lockfile entries.
+2. Point CI and `package.json` at the new paths, for example
+   `.agents/skills/changelog/scripts/check-changelog.mjs`. Find the rest with
+   `git grep -nE 'docs-(changelog|features|todo)'`.
+3. Update the rows in the guidance file. Keep the `<!-- docs-… -->` markers: the
+   skills still look for them.

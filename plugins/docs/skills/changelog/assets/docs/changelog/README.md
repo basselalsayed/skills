@@ -37,5 +37,5 @@ Why this was needed and what is different now, in one to four sentences.
 - **History rewrites:** after a rebase that changes a subject, update its line in
   that commit. The checker verifies the final PR commits.
 - **New branch, new file.** Files already merged are not edited.
-- **Checker:** `check-changelog.mjs <base>..<head>` (from the `docs-changelog`
+- **Checker:** `check-changelog.mjs <base>..<head>` (from the `changelog`
   skill) runs in CI on every pull request and push.

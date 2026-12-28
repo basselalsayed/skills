@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "skills",
+  "name": "bsas-skills",
   "owner": {
     "name": "Bassel Al-Sayed"
   },
@@ -10,7 +10,7 @@
   },
   "plugins": [
     {
-      "name": "skills",
+      "name": "bsas-skills",
       "source": ".",
       "description": "Reusable backend and React Native skills with dedicated developer and read-only reviewer agents.",
       "version": "0.2.0",
@@ -44,15 +44,19 @@
       ]
     },
     {
-      "name": "docs",
+      "name": "bsas-docs",
       "source": "./plugins/docs",
       "description": "Docs conventions for a project: a per-branch changelog journal, one-file-per-item todos, and a feature registry with MADR ADRs, technical designs and plan conversion, plus their CI checks.",
       "category": "productivity",
       "skills": [
-        "./skills/docs-changelog",
-        "./skills/docs-features",
-        "./skills/docs-todo"
+        "./skills/changelog",
+        "./skills/features",
+        "./skills/todo"
       ]
     }
-  ]
+  ],
+  "renames": {
+    "skills": "bsas-skills",
+    "docs": "bsas-docs"
+  }
 }

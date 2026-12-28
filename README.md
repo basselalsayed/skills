@@ -11,17 +11,34 @@ In Claude Code:
 
 ```
 /plugin marketplace add basselalsayed/skills
-/plugin install skills@skills
+/plugin install bsas-skills@bsas-skills
 ```
 
-This installs all skills and the four agents.
+This installs all skills and the four agents. They are namespaced by plugin, for
+example `/bsas-skills:rebase`.
+
+The marketplace and this plugin used to be called `skills`, and `bsas-docs` used
+to be `docs`. When the marketplace updates, Claude Code moves existing installs
+to the new plugin names but keeps calling the marketplace `skills`. To switch
+that too, remove it, then add and install again. Removing it uninstalls its
+plugins:
+
+```
+/plugin marketplace remove skills
+/plugin marketplace add basselalsayed/skills
+/plugin install bsas-skills@bsas-skills
+/plugin install bsas-docs@bsas-skills
+```
 
 ### Codex plugin marketplace
 
 ```sh
 codex plugin marketplace add basselalsayed/skills
-codex plugin add skills@skills
+codex plugin add bsas-skills@bsas-skills
 ```
+
+If you installed it under the old name, first run
+`codex plugin remove skills@skills` and `codex plugin marketplace remove skills`.
 
 This installs the skill bundle. The repository also includes project-scoped
 Codex custom agents under `.codex/agents/`; Codex discovers those when working
@@ -48,7 +65,7 @@ skills/
 ├── .agents/plugins/
 │   └── marketplace.json   # Codex marketplace catalog
 ├── .claude-plugin/
-│   ├── marketplace.json   # marketplace listing the bundle and docs plugins
+│   ├── marketplace.json   # marketplace listing the bsas-skills and bsas-docs plugins
 │   └── plugin.json        # Claude Code plugin manifest
 ├── .codex-plugin/
 │   └── plugin.json        # Codex plugin manifest
@@ -59,7 +76,7 @@ skills/
 ├── skills/
 │   └── <skill-name>/
 │       └── SKILL.md       # one folder per skill
-├── plugins/docs/          # the docs plugin (own manifests + skills/)
+├── plugins/docs/          # the bsas-docs plugin (own manifests + skills/)
 └── scripts/
     └── sync-skills.mjs    # regenerates skills[] from skills/ and plugins/*/skills/
 ```
@@ -101,14 +118,14 @@ for that skill.
 
 ## Docs plugin
 
-`plugins/docs/` is a second plugin, `docs`, separate from the root `skills`
-bundle. Its three skills keep a project's `docs/` directory honest:
+`plugins/docs/` is a second plugin, `bsas-docs`, separate from the root
+`bsas-skills` bundle. Its three skills keep a project's `docs/` directory honest:
 
 | Skill | What it does |
 | --- | --- |
-| `docs-changelog` | Engineering journal with one file per branch, `docs/changelog/YYYY-MM-DD-<branch>.md`: why the change was made, and every commit. Ships `scripts/check-changelog.mjs` (with `--self-test`). |
-| `docs-todo` | Deferred work as one committed file per item in `docs/todos/`, deleted when shipped. |
-| `docs-features` | Feature registry, feature docs (current vs proposed), MADR ADRs, technical designs, runbooks, research, and conversion of approved plans into them. Can be wired into Greptile reviews. Ships `scripts/check-docs.mjs`. |
+| `changelog` | Engineering journal with one file per branch, `docs/changelog/YYYY-MM-DD-<branch>.md`: why the change was made, and every commit. Ships `scripts/check-changelog.mjs` (with `--self-test`). |
+| `todo` | Deferred work as one committed file per item in `docs/todos/`, deleted when shipped. |
+| `features` | Feature registry, feature docs (current vs proposed), MADR ADRs, technical designs, runbooks, research, and conversion of approved plans into them. Can be wired into Greptile reviews. Ships `scripts/check-docs.mjs`. |
 
 On first use each skill asks before adding its row to a shared `## Docs`
 section in `AGENTS.md` / `CLAUDE.md`; markers keep that idempotent. When a
@@ -118,19 +135,19 @@ every agent reads the same rules.
 For a project, vendor the skills so CI can run their scripts:
 
 ```sh
-npx skills add basselalsayed/skills --skill docs-changelog -a claude-code
-npx skills add basselalsayed/skills --skill docs-todo -a claude-code
-npx skills add basselalsayed/skills --skill docs-features -a claude-code
+npx skills add basselalsayed/skills --skill changelog -a claude-code
+npx skills add basselalsayed/skills --skill todo -a claude-code
+npx skills add basselalsayed/skills --skill features -a claude-code
 ```
 
 For personal use in Claude Code:
 
 ```
 /plugin marketplace add basselalsayed/skills
-/plugin install docs@skills
+/plugin install bsas-docs@bsas-skills
 ```
 
-The skills are then invoked as `/docs:docs-<name>`. A plugin-cache install is
+The skills are then invoked as `/bsas-docs:<name>`. A plugin-cache install is
 not a stable path for CI; vendor instead.
 
 ## Add a new skill

@@ -22,7 +22,7 @@ record; `docs/` is. Convert before writing any implementation code.
    threshold, sequence and owner.
 5. **Todos.** One `docs/todos/<slug>.md` per deferred item or open question,
    linked from the feature doc's `Deferred:` line or `## Open questions`
-   (follow `docs-todo`).
+   (follow the `todo` skill).
 6. **Changelog.** The conversion commit's changelog entry lists the IDs
    created (feature IDs, ADR numbers, todo slugs).
 

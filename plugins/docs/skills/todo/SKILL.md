@@ -1,5 +1,5 @@
 ---
-name: docs-todo
+name: todo
 description: "Deferred work as committed files under docs/todos/: one Markdown file per deferred feature, fix or open question, linked from the doc that defers it, and deleted by the commit that ships it. Use when deferring anything, recording an open question, picking up or finishing deferred work, or cleaning stale todos. Triggers on: todo, defer, deferred, follow-up, later, open question, backlog, docs/todos."
 allowed-tools:
   - Read
@@ -29,7 +29,7 @@ item under `docs/todos/`, deleted when the work ships.
    ask nothing. If another existing standard candidate neither has the marker
    nor is joined to one that does, say so in one line: agents that read
    only that file miss these rules, and an import fixes it.
-3. Otherwise ask once per skill per session: "Where should the `docs-todo`
+3. Otherwise ask once per skill per session: "Where should the `todo`
    pointer go?" Use `AskUserQuestion` when the host provides it; otherwise ask
    in one plain sentence listing the same choices and wait. Offer the choices
    for what exists, first one recommended, plus `Others` (the user names paths
@@ -87,7 +87,7 @@ pick up.
 1. **One file per item.** Do not batch unrelated work into one todo.
 2. **Linked from somewhere.** The doc that defers the work links the todo: a
    feature doc's `Deferred:` header line or `## Open questions`, an ADR, or a
-   technical design. An unlinked todo fails `check-docs` (from `docs-features`).
+   technical design. An unlinked todo fails `check-docs` (from `features`).
 3. **Deleted on ship.** The commit that ships the work deletes the file,
    removes live links to it from feature docs and other docs, and names the
    slug in its changelog entry as plain text. `check-docs` fails on a
