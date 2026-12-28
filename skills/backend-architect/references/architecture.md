@@ -181,6 +181,27 @@ For the `__call__` convention and atomicity rules, see
 [use-cases.md](use-cases.md). For operations requiring multiple transactions or
 slow external work, see [workflows.md](workflows.md).
 
+## Data-model boundary: Pydantic versus dataclasses
+
+Choose a model by the boundary it protects, not because a class holds data.
+
+- Use **Pydantic models** for data parsed from or rendered to an external
+  representation: HTTP transport, configuration, ORM/entity hydration, or
+  another genuinely untyped or untrusted ingress. Use its validation,
+  coercion, aliases, schema, or serialization only where those boundary
+  benefits are needed.
+- Use **frozen, slotted dataclasses** for immutable values created by trusted
+  application code: in-process commands, results, snapshots, value objects,
+  and gateway-port values after an adapter has normalized a provider response.
+  They provide explicit value semantics without unnecessary validation or
+  framework coupling.
+
+Do not choose Pydantic merely because a class contains fields. If construction
+is already controlled and no validation boundary exists, use a dataclass. Keep
+provider-specific parsing inside the gateway adapter; expose a normalized domain
+value through its port. For Temporal history DTOs, apply the additional durable
+contract rules in [temporal.md](temporal.md).
+
 ## Configuration
 
 Centralize all environment access in the `Config` object in `config.py` and

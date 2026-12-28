@@ -34,7 +34,9 @@ class TranslationGatewayInterface(ABC):
 ```
 
 Use a typed return when the gateway produces structured output — map the vendor
-response to a **domain** type (e.g. a Pydantic model), never expose the vendor's type:
+response to a normalized **domain** value, never expose the vendor's type. Use
+a Pydantic model only when validation remains a boundary benefit; otherwise use
+a frozen, slotted dataclass for trusted normalized values:
 
 ```python
 from pydantic import BaseModel
@@ -184,7 +186,9 @@ class TranslateCommentWorkflow:
 ## Conventions
 
 - **Vendor SDKs are imported only in gateway adapters.** If `import stripe` / `import anthropic` appears anywhere in `domain/`, that's a clean-architecture violation.
-- **Map to domain types.** Convert vendor responses to entities / Pydantic models in the adapter; vendor types never cross into the domain.
+- **Map to normalized domain values.** Convert vendor responses in the adapter;
+  vendor types never cross into the domain. Select Pydantic or a dataclass by
+  the boundary rule in [architecture.md](architecture.md).
 - **Secrets via `Config`.** API keys, base URLs, and provider flags come from the centralized, application-scoped configuration object.
 - **Retries & timeouts live in the adapter** (e.g. `max_retries`, client timeout config) — keep that concern out of use cases.
 - **Gateways are stateless** → safe to register at `Scope.APP`. Don't store per-request state on them.

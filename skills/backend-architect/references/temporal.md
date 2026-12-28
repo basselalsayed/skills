@@ -94,6 +94,15 @@ durable failures:
 - Prefer additive fields with defaults; version a contract when meaning changes.
 - Keep PII and message content out of search attributes.
 
+Define Temporal history DTOs as plain frozen, slotted dataclasses. This is a
+mechanically enforceable history contract: it keeps durable payloads decoupled
+from persistence/domain entities and from opting into Temporal's Pydantic data
+converter. Pydantic may still be present in the worker process or admitted by
+the workflow sandbox's imports-passthrough; that does not make the Temporal wire
+format Pydantic. With the default Temporal converter, keep the history DTO
+contract plain and stable. See [architecture.md](architecture.md) for the
+general Pydantic-versus-dataclass boundary.
+
 This is primarily a replay-compatibility boundary, not a sandbox workaround:
 later deployments must still decode historical payloads.
 
@@ -223,6 +232,8 @@ database records stuck active.
 - [ ] All I/O occurs in idempotent, fenced activities through application
       operations; no UoW spans an RPC.
 - [ ] History contains small stable DTOs, not entities, clients, bytes, or PII.
+- [ ] Temporal history DTOs are plain frozen, slotted dataclasses; worker
+      Pydantic availability has not changed the default-converter wire contract.
 - [ ] Workflow IDs, logical attempts, duplicate policies, retries, and deadlines
       match business semantics.
 - [ ] Outbox ordering, lease renewal, RPC timeout, and sweep behavior form one
