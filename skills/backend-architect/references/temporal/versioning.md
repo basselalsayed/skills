@@ -75,7 +75,7 @@ Find what is still open; each query must return nothing:
 ```bash
 # Before step 2: executions without this patch, including ones with other patches
 temporal workflow list --query \
-  'WorkflowType = "order-workflow" AND ExecutionStatus = "Running" AND TemporalChangeVersion != "add-fraud-check"'
+  'WorkflowType = "order-workflow" AND ExecutionStatus = "Running" AND (TemporalChangeVersion IS NULL OR TemporalChangeVersion != "add-fraud-check")'
 # Before step 3: executions with it (also matches those started during step 2)
 temporal workflow list --query \
   'WorkflowType = "order-workflow" AND ExecutionStatus = "Running" AND TemporalChangeVersion = "add-fraud-check"'
@@ -83,8 +83,9 @@ temporal workflow list --query \
 
 For step 3, exclude executions started after the step 2 rollout by adding a
 `StartTime` bound. Drop the `ExecutionStatus` filter to include closed executions
-you still query. Do not use `TemporalChangeVersion IS NULL`: it misses executions
-that carry some other patch.
+you still query. Before step 2, keep both halves of the `OR`: `IS NULL` alone
+misses executions that carry some other patch, and do not rely on `!=` alone to
+match executions where the attribute is unset.
 
 Use a new, descriptive ID per change and never reuse one. The result is memoized
 per execution, so in a loop a patch flips for a whole execution, not per pass.
