@@ -22,7 +22,8 @@ Relevant options and shortcuts:
 - `-C <path>`: evaluate the command from an explicit working directory.
 - `--no-cd`: do not request a directory change after switching.
 - `--format=json`: print a structured switch result to stdout.
-- `-x`, `--execute <command>`: replace `wt` with a command after switching.
+- `-x`, `--execute <program>`: run one program in the worktree after switching.
+  Its arguments follow `--`; shell syntax needs an explicit `sh -c`.
 - `--no-hooks`: skip hooks.
 
 For an orchestrator, prefer:
@@ -69,14 +70,15 @@ Current syntax:
 wt merge [OPTIONS] [TARGET]
 ```
 
-Run it from the source/child worktree. `TARGET` defaults to the repository's
-default branch. Unlike `git merge <branch>`, `wt merge <target>` sends the
-current branch into the target.
+The source is the current worktree's branch, or the one named by
+`-b`/`--branch`, which must have a worktree. `TARGET` defaults to the
+repository's default branch. Unlike `git merge <branch>`, `wt merge <target>`
+sends the source into the target.
 
 Default pipeline:
 
-1. Incorporate uncommitted source changes.
-2. Squash changes since the target into one commit when needed.
+1. Stage uncommitted source changes, including untracked files.
+2. Run pre-commit hooks, then commit, squashing everything since the target.
 3. Rebase the result onto the target when needed.
 4. Run blocking pre-merge validation hooks.
 5. Fast-forward the target.
@@ -97,7 +99,8 @@ Relevant options:
 - `--no-rebase`: require the target to fast-forward to the resulting source.
 - `--no-remove`: retain the source worktree and branch.
 - `--no-ff`: create a merge commit.
-- `--stage=all|tracked|none`: control what the commit/squash stages.
+- `--stage=all|tracked|none`: control what the commit/squash stages; the default
+  is `all`.
 - `--format=json`: emit structured completion data.
 - `--no-hooks`: skip hooks; use only with explicit justification.
 

@@ -9,6 +9,9 @@ Use Worktrunk as the isolation and lifecycle layer around coding agents. Keep th
 orchestrator in its own worktree, give every worker a unique branch and absolute
 worktree path, and integrate completed work back serially.
 
+This skill covers orchestration only. For writing hooks or configuring `wt`, use
+Worktrunk's own `worktrunk` skill if installed, or <https://worktrunk.dev>.
+
 ## Rules
 
 - Confirm the current repository, worktree, branch, `HEAD`, and status before
@@ -21,6 +24,9 @@ worktree path, and integrate completed work back serially.
   worktree.
 - Use the platform's native agent/subagent mechanism for orchestration. Do not
   shell-launch an agent merely because Worktrunk supports `--execute`.
+- Do not also request the platform's automatic worktree isolation (such as
+  Claude Code's `isolation: "worktree"`) for a worker. It makes a second
+  worktree under a generated branch name, not necessarily based on the parent.
 - Review and validate a child before merging it. Merge children into a shared
   target one at a time.
 - Never push, bypass hook approval, discard changes, force-delete a branch, or
@@ -78,8 +84,11 @@ Before accepting a result:
 ```bash
 git -C "<child-path>" status --short
 git -C "<child-path>" log --oneline --decorate "<target>..HEAD"
-wt -C "<child-path>" step diff
+wt -C "<child-path>" step diff "<target>"
 ```
+
+Always name the target: without it, `wt step diff` compares against the default
+branch and mixes the parent's own commits into the child's diff.
 
 Confirm that the result satisfies the assigned scope, contains no accidental
 files or unresolved conflict markers, and passes the relevant checks. Treat
@@ -94,10 +103,15 @@ merge merely because the worker reports success.
 current child branch into the named target. This is the reverse perspective
 from `git merge <source>`.
 
-After inspection, ensure no agent still depends on the child worktree and run:
+After inspection, ensure no agent still depends on the child worktree and that
+its `git status` is clean. By default `wt merge` commits everything left there,
+including untracked files such as logs and scratch notes. Then run it from the
+parent, so the command's working directory is not the worktree being removed:
 
 ```bash
-wt -C "<child-path>" merge "<target-branch>" --format=json
+wt -C "<parent-path>" merge "<target-branch>" \
+  --branch "<child-branch>" \
+  --format=json
 ```
 
 By default, Worktrunk commits or incorporates working-tree changes, squashes
@@ -108,21 +122,38 @@ surprise the user.
 
 Use options only for a deliberate outcome:
 
-- `--no-squash`: preserve the child's commits.
+- `--no-squash`: preserve the child's commits and their messages. Without an LLM
+  configured in `[commit.generation]`, squashing several commits produces only
+  a generic `Squash commits from <branch>` subject.
 - `--no-commit`: require prepared changes; rebase still runs by default.
 - `--no-commit --no-rebase`: preserve an already-clean source graph and require
   a fast-forwardable target.
 - `--no-remove`: retain the child worktree and branch after integration.
 - `--no-ff`: create a merge commit.
 
-If merge fails, inspect both child and target state before acting. Do not start
-another merge into the same target until the first is complete or safely
-recovered. Resolve only mechanical conflicts supported by clear evidence;
+A failed merge exits nonzero, with `"merged": false` if it printed JSON. A
+conflict leaves the rebase open in the child worktree: resolve it there and
+continue, or run `git -C "<child-path>" rebase --abort`. A merge is also refused
+when uncommitted changes in the target overlap the incoming files.
+
+Do not start another merge into the same target until the first is complete or
+safely recovered. Resolve only mechanical conflicts supported by clear evidence;
 escalate semantic choices.
 
 After success, verify the returned JSON, the target `HEAD`, worktree status,
 expected ancestry or patch content, and relevant project checks. Report whether
 the child was squashed, rebased, and removed.
+
+## Drop a Rejected Child
+
+```bash
+wt -C "<parent-path>" remove "<child-branch>"
+```
+
+This refuses a dirty worktree. It deletes the branch only if its content is
+already in the default branch, so a child of a feature branch usually keeps its
+branch, even with no commits of its own. Report the leftover branch; deleting it
+with `-D` needs the user's authority.
 
 ## Orchestrator Pattern
 
