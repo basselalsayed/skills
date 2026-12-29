@@ -1,0 +1,4 @@
+interface:
+  display_name: "Worktrunk Orchestrator"
+  short_description: "Coordinate coding agents with Worktrunk"
+  default_prompt: "Use $wt to create isolated agent worktrees from my current branch and merge completed work safely."
