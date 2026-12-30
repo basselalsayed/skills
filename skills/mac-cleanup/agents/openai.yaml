@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mac Cleanup"
+  short_description: "Free disk space on macOS with dry runs and an allowlist"
+  default_prompt: "Use $mac-cleanup to scan my Mac for reclaimable space and show me a dry run before cleaning anything."

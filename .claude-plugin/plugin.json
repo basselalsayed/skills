@@ -1,6 +1,6 @@
 {
   "name": "bsas-skills",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Reusable backend and React Native skills with dedicated developer and read-only reviewer agents.",
   "author": {
     "name": "Bassel Al-Sayed"
@@ -20,6 +20,7 @@
     "./skills/decision-page",
     "./skills/example-skill",
     "./skills/frontend-developer",
+    "./skills/mac-cleanup",
     "./skills/rebase",
     "./skills/wayfinder-visual",
     "./skills/wt"

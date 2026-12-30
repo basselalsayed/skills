@@ -92,6 +92,7 @@ The `skills/<name>/SKILL.md` layout is shared by Claude Code, Codex, and
 | `decision-page` | Puts several pending decisions to the human on one self-contained HTML page of side-by-side options (real screenshots or sketches), with a recommendation and note per card and a Copy answers button, instead of serial chat questions. |
 | `example-skill` | Template + authoring reference for creating new skills in this repo. |
 | `frontend-developer` | Enforces FSD, NativeWind, generated API, i18n, typed state, utility, and persistence patterns for React Native frontends. |
+| `mac-cleanup` | Hardened fork of jooyoungho's `mac-cleanup-skill`: frees disk space on macOS through bundled scripts that take allowlisted target names only, dry-run by default, send user files to the Trash, and honor a keep list and an audit log. macOS only. |
 | `rebase` | Safely analyzes branch histories, chooses rebase or merge, protects the starting state, handles conflicts, and verifies the integration. |
 | `wayfinder-visual` | Fork of Matt Pocock's `wayfinder`: plans a large effort as a map of decision tickets, and puts each back-and-forth on one published page of mocked-up options. Bundles the grilling, domain-modeling, research and prototype skills and the tracker docs it needs. |
 | `wt` | Orchestrates isolated coding-agent worktrees with Worktrunk, including current-HEAD child creation, review, and serial integration with `wt merge`. |
